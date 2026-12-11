@@ -19,10 +19,10 @@
   "nplus1.ru/news/2026/12/11/vilpa-and-dementia",
   "reasonstobecheerful.world/passive-solar-heating-ladakh",
   "sciencenews.org/article/ai-smellorator-scents",
-  "goodnewsnetwork.org/facebook-post-kidney-transplants-pinellas-teachers"
+  "goodnewsnetwork.org/facebook-post-kidney-transplants-pinellas-teachers",
+  "esa.int/articles/about-us/directorates/science/first-images-from-roman-space-telescope-unveiled"
  ],
  "countries": [
-  "Таиланд",
   "Литва",
   "Мексика",
   "Испания",
@@ -41,28 +41,14 @@
   "Австралия",
   "Индия",
   "США",
-  "США"
+  "США",
+  "Мир"
  ],
- "queue": [
-  {
-   "link": "https://www.esa.int/articles/about-us/directorates/science/first-images-from-roman-space-telescope-unveiled",
-   "page": "https://www.esa.int/articles/about-us/directorates/science/first-images-from-roman-space-telescope-unveiled",
-   "text": "📍 Мир\n🔭 <b>Первые снимки космического телескопа Роман</b>\n\nНовейший космический телескоп NASA имени Нэнси Грейс Роман передал на Землю свои первые детальные панорамы Вселенной. Широкий угол обзора и высочайшее разрешение новых камер помогут ученым в будущих поисках планет за пределами Солнечной системы.\n\n<a href=\"https://www.esa.int/articles/about-us/directorates/science/first-images-from-roman-space-telescope-unveiled\">Источник: ESA</a>",
-   "country": "Мир",
-   "topic": "космос",
-   "important": true,
-   "images": [
-    "https://media.esa.int/global/public/on-demand/image/2026/12/402970/image-thumb__402970__social_share/carina-4k.1dab72c7.jpg",
-    "https://media.esa.int/global/public/on-demand/image/2026/12/402970/image-thumb__402970__fit_large/carina-4k.1dab72c7.jpg",
-    "https://media.esa.int/global/public/common/misc/2026/12/403063/image-thumb__403063__frame_card/b@2x.e233539c.webp"
-   ],
-   "made": 1797006550.3114526
-  }
- ],
- "slot": 17,
+ "queue": [],
+ "slot": 18,
  "skipped": [
   "news.google.com/rss/articles/cbmiaefvx3lxte0zbxk0bll6tepqlv8wwu5rltg5qvc1adhwwjj5y1fvtfjgmjhenul5evnmy0fdq2dhwmpteut2zw8xswpqsju0amtpnjribuhqdvzhr1dlaupsc0rqcfyybnnfck1evxo3",
   "newatlas.com/consumer-tech/review-thermal-master-p3-lite"
  ],
- "last_post": 1797006600.50491
+ "last_post": 1797008400.8741832
 }
