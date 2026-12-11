@@ -630,33 +630,57 @@ def image_size(data):
         return (0, 0)
 
 
+def trim_borders(im):
+    """Срезает однотонные поля вокруг картинки (чёрные, белые и т.п.),
+    которые сайты часто добавляют в картинки для соцсетей."""
+    from PIL import Image, ImageChops
+    small = im.copy()
+    small.thumbnail((400, 400))
+    sw, sh = small.size
+    px = small.load()
+    corners = [px[0, 0], px[sw - 1, 0], px[0, sh - 1], px[sw - 1, sh - 1]]
+    box = None
+    for c in corners:
+        bg = Image.new("RGB", small.size, c)
+        diff = ImageChops.difference(small, bg).convert("L").point(lambda v: 255 if v > 24 else 0)
+        b = diff.getbbox()
+        if b and (box is None or (b[2] - b[0]) * (b[3] - b[1]) < (box[2] - box[0]) * (box[3] - box[1])):
+            box = b
+    if not box:
+        return im
+    bw, bh = box[2] - box[0], box[3] - box[1]
+    # Режем, только если поля заметные, а содержимое осталось крупным.
+    if bw * bh > 0.92 * sw * sh or bw < 0.35 * sw or bh < 0.35 * sh:
+        return im
+    k = im.width / sw
+    cut = (int(box[0] * k), int(box[1] * k), int(box[2] * k), int(box[3] * k))
+    log(f"Срезал поля: было {im.size}, стало {(cut[2] - cut[0], cut[3] - cut[1])}")
+    return im.crop(cut)
+
+
 def fit_for_telegram(data):
-    """Подгоняет картинку под ширину ленты: маленькую увеличивает до 1280 px,
-    вертикальную кладёт на горизонтальный холст 16:9 с размытым фоном
-    из той же картинки. Ничего не обрезает."""
+    """Подгоняет картинку под ширину ленты Telegram: срезает однотонные поля,
+    обрезает по центру до горизонтального формата (от 4:3 до 2:1)
+    и делает шириной 1280 px. Ничего не растягивает по одной оси."""
     try:
-        from PIL import Image, ImageFilter, ImageEnhance
+        from PIL import Image
     except ImportError:
         return None
     try:
-        im = Image.open(io.BytesIO(data))
-        im = im.convert("RGB")
+        im = Image.open(io.BytesIO(data)).convert("RGB")
+        im = trim_borders(im)
         w, h = im.size
-        if w / h < 1.0:  # вертикальная: на холст 16:9
-            cw, ch = TARGET_WIDTH, TARGET_WIDTH * 9 // 16
-            scale = max(cw / w, ch / h)
-            bg = im.resize((int(w * scale) + 1, int(h * scale) + 1), Image.LANCZOS)
-            left, top = (bg.width - cw) // 2, (bg.height - ch) // 2
-            bg = bg.crop((left, top, left + cw, top + ch)).filter(ImageFilter.GaussianBlur(28))
-            bg = ImageEnhance.Brightness(bg).enhance(0.75)
-            fscale = min(ch / h, cw / w)
-            fg = im.resize((max(1, int(w * fscale)), max(1, int(h * fscale))), Image.LANCZOS)
-            bg.paste(fg, ((cw - fg.width) // 2, (ch - fg.height) // 2))
-            im = bg
-        elif w < TARGET_WIDTH:
+        if w / h < 4 / 3:  # квадратная или вертикальная: обрезаем до 4:3
+            nh = round(w * 3 / 4)
+            top = int((h - nh) * 0.4)  # чуть выше центра: там обычно главное
+            im = im.crop((0, top, w, top + nh))
+        elif w / h > 2:  # слишком длинная полоса: обрезаем до 2:1
+            nw = h * 2
+            left = (w - nw) // 2
+            im = im.crop((left, 0, left + nw, h))
+        w, h = im.size
+        if w != TARGET_WIDTH and (w < TARGET_WIDTH or w > 2560):
             im = im.resize((TARGET_WIDTH, round(h * TARGET_WIDTH / w)), Image.LANCZOS)
-        elif w > 2560:
-            im = im.resize((2560, round(h * 2560 / w)), Image.LANCZOS)
         out = io.BytesIO()
         im.save(out, "JPEG", quality=90)
         return ("image.jpg", out.getvalue())
@@ -824,9 +848,32 @@ def test_image(url):
     item = {"link": url, "images": []}
     item["page"] = resolve_google_news(url)
     urls = pick_images(item)
+    global fit_for_telegram
+    real_fit = fit_for_telegram
+
+    def fit_and_show(data):
+        log(f"Исходник: {image_size(data)}, {len(data) // 1024} КБ")
+        show_preview(data, "RAW")
+        return real_fit(data)
+    fit_for_telegram = fit_and_show
     log("Кандидаты: " + ("\n  ".join([""] + urls) if urls else "нет"))
     for f in get_files(urls, item["page"]):
         log(f"Картинка готова: {image_size(f[1])}, {len(f[1]) // 1024} КБ")
+        show_preview(f[1], "OUT")
+
+
+def show_preview(data, tag):
+    """Для проверки: маленькая копия картинки в логе (base64)."""
+    try:
+        import base64
+        from PIL import Image
+        im = Image.open(io.BytesIO(data)).convert("RGB")
+        im.thumbnail((640, 640))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=70)
+        log(f"PREVIEW-{tag} " + base64.b64encode(buf.getvalue()).decode() + " PREVIEW-END")
+    except Exception as e:
+        log(f"Без превью: {e}")
 
 
 def main():
