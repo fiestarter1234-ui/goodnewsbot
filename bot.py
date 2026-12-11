@@ -373,6 +373,7 @@ def send_telegram(text):
         "chat_id": chat_id,
         "text": text,
         "parse_mode": "HTML",
+        "disable_notification": "true",  # без звука: подписчики читают, когда удобно
     }).encode()
     try:
         with urllib.request.urlopen(urllib.request.Request(url, data=body), timeout=30) as resp:
