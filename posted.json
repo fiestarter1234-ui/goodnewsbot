@@ -21,10 +21,10 @@
   "sciencenews.org/article/ai-smellorator-scents",
   "goodnewsnetwork.org/facebook-post-kidney-transplants-pinellas-teachers",
   "esa.int/articles/about-us/directorates/science/first-images-from-roman-space-telescope-unveiled",
-  "esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-s-asteroids-glimpsed-in-alignment"
+  "esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-s-asteroids-glimpsed-in-alignment",
+  "sciencenews.org/article/glrx2-gene-roller-pigeons-backflips"
  ],
  "countries": [
-  "Мексика",
   "Испания",
   "Великобритания",
   "Южная Корея",
@@ -43,26 +43,10 @@
   "США",
   "США",
   "Мир",
-  "Европа"
+  "Европа",
+  "Мир"
  ],
  "queue": [
-  {
-   "link": "https://www.sciencenews.org/article/glrx2-gene-roller-pigeons-backflips",
-   "page": "https://www.sciencenews.org/article/glrx2-gene-roller-pigeons-backflips",
-   "text": "📍 Мир\n🕊️ <b>Генетики раскрыли секрет знаменитых голубей вертунов</b>\n\nУченые выяснили, почему популярная порода роллерных голубей совершает эффектные сальто прямо во время полета. Оказалось, что за эти акробатические трюки отвечает специфическая генетическая мутация, влияющая на координацию движений. Теперь давняя загадка селекционеров и любителей птиц наконец-то получила научное объяснение.\n\n<a href=\"https://www.sciencenews.org/article/glrx2-gene-roller-pigeons-backflips\">Источник: Science News</a>",
-   "country": "Мир",
-   "topic": "животные",
-   "important": false,
-   "images": [
-    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/12/120826_TS_roller-pigeons_main-still.jpg",
-    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/12/120826_TS_roller-pigeons_inline.jpg",
-    "https://media.sciencenews.org/wp-content/uploads/sites/2/2019/08/t_saey.jpg",
-    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/11/112326_KHEC_Riemann_main.jpg",
-    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/12/120826_MR_alpha-gal_main.jpg",
-    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/11/111726_MB_star-merger_main.jpg"
-   ],
-   "made": 1797010092.2235289
-  },
   {
    "link": "https://phys.org/news/2026-12-mistaken-fungi-loaves-reveal-indigenous.html",
    "page": "https://phys.org/news/2026-12-mistaken-fungi-loaves-reveal-indigenous.html",
@@ -76,10 +60,10 @@
    "made": 1797010092.2485402
   }
  ],
- "slot": 19,
+ "slot": 20,
  "skipped": [
   "news.google.com/rss/articles/cbmiaefvx3lxte0zbxk0bll6tepqlv8wwu5rltg5qvc1adhwwjj5y1fvtfjgmjhenul5evnmy0fdq2dhwmpteut2zw8xswpqsju0amtpnjribuhqdvzhr1dlaupsc0rqcfyybnnfck1evxo3",
   "newatlas.com/consumer-tech/review-thermal-master-p3-lite"
  ],
- "last_post": 1797010200.6626747
+ "last_post": 1797012001.2221425
 }
