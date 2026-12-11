@@ -706,9 +706,8 @@ def fit_for_telegram(data):
 
 
 def get_files(images, link):
-    """Скачивает варианты картинок, для каждой выбирает самый крупный размер,
-    берёт до 2 разных картинок и подгоняет их под ширину ленты.
-    Вторая картинка нужна только крупная: мелкие обычно от соседних статей."""
+    """Скачивает варианты картинок, выбирает самый крупный размер главной
+    картинки статьи и подгоняет её под ширину ленты. К посту идёт одна картинка."""
     groups = {}   # ключ картинки -> (ширина, файл)
     order = []
     for u in images or []:
@@ -735,15 +734,9 @@ def get_files(images, link):
             log("Картинок не нашлось, пост уйдёт текстом.")
         return []
     main = order[0]
-    if groups[main][0] < MIN_GOOD_WIDTH:
-        bigger = [k for k in order if groups[k][0] >= MIN_GOOD_WIDTH * 1.3]
-        if bigger:
-            main = bigger[0]
+    # Только одна картинка: главная картинка статьи (og:image идёт первой).
+    # Вторая часто оказывалась той же самой или от соседней статьи.
     chosen = [main]
-    for k in order:
-        if k != main and groups[k][0] >= MIN_GOOD_WIDTH and len(groups[k][1][1]) >= 60_000:
-            chosen.append(k)
-            break
     files = []
     for k in chosen:
         w, f = groups[k]
