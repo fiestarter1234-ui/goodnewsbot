@@ -919,7 +919,7 @@ def main():
                 time.sleep(3)
             continue
         if rounds >= max_rounds:
-            if sent < n:
+            if sent < n and not dry_run:
                 log("Подходящей новости с картинкой не нашлось, в этот раз ничего не публикую.")
             break
         rounds += 1
