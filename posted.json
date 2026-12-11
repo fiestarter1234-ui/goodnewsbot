@@ -17,7 +17,8 @@
   "sciencedaily.com/releases/2026/12/261209014632.htm",
   "science.nasa.gov/get-involved/citizen-science/1000-nasa-volunteers-have-co-authored-scientific-papers",
   "nplus1.ru/news/2026/12/11/vilpa-and-dementia",
-  "reasonstobecheerful.world/passive-solar-heating-ladakh"
+  "reasonstobecheerful.world/passive-solar-heating-ladakh",
+  "sciencenews.org/article/ai-smellorator-scents"
  ],
  "countries": [
   "Таиланд",
@@ -37,29 +38,13 @@
   "Мир",
   "США",
   "Австралия",
-  "Индия"
+  "Индия",
+  "США"
  ],
- "queue": [
-  {
-   "link": "https://www.sciencenews.org/article/ai-smellorator-scents",
-   "page": "https://www.sciencenews.org/article/ai-smellorator-scents",
-   "text": "📍 США\n🌸 <b>Умная система научилась воссоздавать запахи тёплых воспоминаний</b>\n\nУчёные разработали систему на основе искусственного интеллекта, способную составлять индивидуальные ароматы по словесному описанию. Устройство может передать даже такие тонкие оттенки, как запах медового месяца на морском побережье или объятий родного человека. В будущем это позволит сохранять и оживлять дорогие сердцу воспоминания через запахи так же просто, как на фотографиях.\n\n<a href=\"https://www.sciencenews.org/article/ai-smellorator-scents\">Источник: Science News</a>",
-   "country": "США",
-   "topic": "наука и открытия",
-   "important": false,
-   "images": [
-    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/12/120826_KH_smellerator_main.jpg",
-    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/12/120826_KH_smellerator_inline.jpg",
-    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/11/112326_KHEC_Riemann_main.jpg",
-    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/12/120826_MR_alpha-gal_main.jpg",
-    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/11/111726_MB_star-merger_main.jpg"
-   ],
-   "made": 1797001116.9392662
-  }
- ],
- "slot": 15,
+ "queue": [],
+ "slot": 16,
  "skipped": [
   "news.google.com/rss/articles/cbmiaefvx3lxte0zbxk0bll6tepqlv8wwu5rltg5qvc1adhwwjj5y1fvtfjgmjhenul5evnmy0fdq2dhwmpteut2zw8xswpqsju0amtpnjribuhqdvzhr1dlaupsc0rqcfyybnnfck1evxo3"
  ],
- "last_post": 1797003001.3560705
+ "last_post": 1797004801.208109
 }
