@@ -1,18 +1,32 @@
 #!/bin/bash
-# Долгий запуск по расписанию: пост каждые полчаса (в :05 и :35 по часам)
-# с 8:05 до 22:05 по Белграду, но не дольше 5,5 часов за один запуск.
-# Так бот не зависит от того, что GitHub пропускает частые расписания.
+# Долгий запуск по расписанию: пост ровно в :00 и :30 по Белграду
+# с 8:00 до 22:00, но не дольше 5,5 часов за один запуск.
+# Бот готовит пост за несколько минут до срока и отправляет его точно вовремя.
+# Так он не зависит от того, что GitHub пропускает частые расписания.
 END=$(( $(date +%s) + 330 * 60 ))
 FAILS=0
 while true; do
-  HM=$(TZ=Europe/Belgrade date +%H%M)
-  if [ "$HM" -lt 0800 ] || [ "$HM" -gt 2210 ]; then
-    echo "По Белграду $HM, вне времени постов. Заканчиваю."
+  NOW=$(date +%s)
+  # Ближайшие :00 или :30, до которых осталось хотя бы 4 минуты на подготовку.
+  TARGET=$(( (NOW + 240 + 1799) / 1800 * 1800 ))
+  HM=$(TZ=Europe/Belgrade date -d "@$TARGET" +%H%M)
+  while [ "$HM" -lt 0800 ]; do
+    TARGET=$((TARGET + 1800)); HM=$(TZ=Europe/Belgrade date -d "@$TARGET" +%H%M)
+  done
+  if [ "$HM" -gt 2200 ]; then
+    echo "Сегодня посты закончились (последний в 22:00 по Белграду)."
     break
   fi
+  if [ "$TARGET" -gt "$END" ]; then
+    echo "Время этого запуска вышло, следующий пост опубликует следующий запуск."
+    break
+  fi
+  WAIT=$(( TARGET - 180 - $(date +%s) ))
+  echo "Следующий пост в $(TZ=Europe/Belgrade date -d "@$TARGET" +%H:%M) по Белграду."
+  [ "$WAIT" -gt 0 ] && sleep "$WAIT"
   # Свежее состояние: что уже опубликовали другие запуски.
   git pull -q --rebase origin main || { git rebase --abort 2>/dev/null; git reset -q --hard origin/main; }
-  if MIN_GAP_MINUTES=20 python bot.py; then
+  if POST_AT=$TARGET MIN_GAP_MINUTES=20 python bot.py; then
     FAILS=0
   else
     FAILS=$((FAILS + 1))
@@ -20,16 +34,4 @@ while true; do
   fi
   bash save_state.sh || true
   [ "$FAILS" -ge 3 ] && { echo "Три ошибки подряд, останавливаюсь."; exit 1; }
-  # Ждём до следующего :05 или :35.
-  NOW=$(date +%s)
-  MIN=$(date -u +%M); MIN=$((10#$MIN)); SEC=$(date -u +%S); SEC=$((10#$SEC))
-  if [ "$MIN" -lt 5 ]; then WAIT=$(( (5 - MIN) * 60 - SEC ))
-  elif [ "$MIN" -lt 35 ]; then WAIT=$(( (35 - MIN) * 60 - SEC ))
-  else WAIT=$(( (65 - MIN) * 60 - SEC )); fi
-  if [ $(( NOW + WAIT )) -gt "$END" ]; then
-    echo "Время этого запуска вышло, дальше продолжит следующий."
-    break
-  fi
-  echo "Следующий пост через $((WAIT / 60)) мин."
-  sleep "$WAIT"
 done

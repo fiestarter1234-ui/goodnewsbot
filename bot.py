@@ -800,6 +800,11 @@ def publish(state, post, dry_run):
     if dry_run:
         log("(пробный запуск: пост ушёл бы в канал)")
         return False
+    post_at = int(os.environ.get("POST_AT", "0") or 0)
+    if post_at and post_at > time.time():
+        wait = post_at - time.time()
+        log(f"Пост готов, отправлю ровно в срок (через {int(wait)} с).")
+        time.sleep(wait)
     send_telegram(text, files)
     state["slot"] = state.get("slot", 0) + 1
     state["last_post"] = time.time()
