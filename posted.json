@@ -13,7 +13,8 @@
   "nplus1.ru/news/2026/12/10/wisdom-2026",
   "goodgoodgood.co/articles/brazil-i-brake-for-animals-campaign",
   "sciencedaily.com/releases/2026/12/261209235641.htm",
-  "news.google.com/rss/articles/cbmid0fvx3lxte8tajvhcm82sklqchjim2xlb19rsenfddloudzqr2dry1jometqmk9pnwxezkoyu3u5eugwofpkbwptse9qudzcelg2nwzwykhnawdgz3jcluhplvzsbg9yquvkofe3em9xyuxsmg1scffyumvvohhv0gf3qvvfexfmtzjox09nounutejyuhn1aniwywn3ejhlzk9csflorv9wyzdwte5tddfkvldfx2npumjvzjrbnnluehfhrli5enrqsklpwez3mkt3tfzom2xxbe5ia2pndkdwbfptrzfka1vfcmhrs3jesdqxog94cvu"
+  "news.google.com/rss/articles/cbmid0fvx3lxte8tajvhcm82sklqchjim2xlb19rsenfddloudzqr2dry1jometqmk9pnwxezkoyu3u5eugwofpkbwptse9qudzcelg2nwzwykhnawdgz3jcluhplvzsbg9yquvkofe3em9xyuxsmg1scffyumvvohhv0gf3qvvfexfmtzjox09nounutejyuhn1aniwywn3ejhlzk9csflorv9wyzdwte5tddfkvldfx2npumjvzjrbnnluehfhrli5enrqsklpwez3mkt3tfzom2xxbe5ia2pndkdwbfptrzfka1vfcmhrs3jesdqxog94cvu",
+  "sciencedaily.com/releases/2026/12/261209014632.htm"
  ],
  "countries": [
   "Таиланд",
@@ -29,21 +30,10 @@
   "США",
   "Бразилия",
   "Мир",
-  "Великобритания"
+  "Великобритания",
+  "Мир"
  ],
  "queue": [
-  {
-   "link": "https://www.sciencedaily.com/releases/2026/12/261209014632.htm",
-   "page": "https://www.sciencedaily.com/releases/2026/12/261209014632.htm",
-   "text": "📍 Мир\n🌱 <b>Спирулину научились превращать в полноценный источник витамина B12</b>\n\nУчёные выяснили, что с помощью специального светового режима можно стимулировать водоросль спирулину вырабатывать активный витамин B12 в количествах, сравнимых с говядиной. Это открытие поможет решить проблему дефицита важного витамина у сотен миллионов людей по всему миру. К тому же такой способ производства абсолютно экологичен и снижает нагрузку на планету.\n\n<a href=\"https://www.sciencedaily.com/releases/2026/12/261209014632.htm\">Источник: ScienceDaily</a>",
-   "country": "Мир",
-   "topic": "наука и открытия",
-   "important": true,
-   "images": [
-    "https://www.sciencedaily.com/images/1920/vitamin-b12-chemical-formula.webp"
-   ],
-   "made": 1796979516.9414701
-  },
   {
    "link": "https://science.nasa.gov/get-involved/citizen-science/1000-nasa-volunteers-have-co-authored-scientific-papers/",
    "page": "https://science.nasa.gov/get-involved/citizen-science/1000-nasa-volunteers-have-co-authored-scientific-papers/",
@@ -64,7 +54,7 @@
    "made": 1796979516.99726
   }
  ],
- "slot": 11,
+ "slot": 12,
  "skipped": [
   "news.google.com/rss/articles/cbmiaefvx3lxte0zbxk0bll6tepqlv8wwu5rltg5qvc1adhwwjj5y1fvtfjgmjhenul5evnmy0fdq2dhwmpteut2zw8xswpqsju0amtpnjribuhqdvzhr1dlaupsc0rqcfyybnnfck1evxo3"
  ]
