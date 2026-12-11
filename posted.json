@@ -26,10 +26,10 @@
   "phys.org/news/2026-12-mistaken-fungi-loaves-reveal-indigenous.html",
   "goodgoodgood.co/articles/mckenna-grace-hunger-games-childrens-hospital",
   "livescience.com/health/cancer/a-new-study-shows-how-male-hormones-protect-the-prostate-and-it-may-help-improve-cancer-therapy",
-  "goodgoodgood.co/articles/electric-vehicles-outselling-gas-europe"
+  "goodgoodgood.co/articles/electric-vehicles-outselling-gas-europe",
+  "phys.org/news/2026-12-ancient-toothed-whale-fossil-reveals.html"
  ],
  "countries": [
-  "Мир",
   "Коста-Рика",
   "Германия",
   "США",
@@ -48,13 +48,37 @@
   "Бразилия",
   "США",
   "Мир",
-  "Европа"
+  "Европа",
+  "Новая Зеландия"
  ],
- "queue": [],
- "slot": 24,
+ "queue": [
+  {
+   "link": "https://newatlas.com/medical-devices/fiwas-wireless-wearable-stethoscope-clothing/",
+   "page": "https://newatlas.com/medical-devices/fiwas-wireless-wearable-stethoscope-clothing/",
+   "text": "📍 Сингапур\n🩺 <b>Инженеры превратили обычную одежду в портативный стетоскоп</b>\n\nНовая технология под названием FiWAS позволяет встраивать акустические датчики прямо в ткань повседневных вещей. Одежда превращается в незаметный стетоскоп, который непрерывно слушает звуки сердца и легких пациента без громоздких приборов и проводов. Это позволит врачам вовремя замечать тревожные изменения в организме, пока человек просто занимается своими делами.\n\n<a href=\"https://newatlas.com/medical-devices/fiwas-wireless-wearable-stethoscope-clothing/\">Источник: New Atlas</a>",
+   "country": "Сингапур",
+   "topic": "технологии и изобретения",
+   "important": true,
+   "images": [],
+   "made": 1797020870.8538911
+  },
+  {
+   "link": "https://phys.org/news/2026-12-ghana-canoes-ocean-observatories.html",
+   "page": "https://phys.org/news/2026-12-ghana-canoes-ocean-observatories.html",
+   "text": "📍 Гана\n🛶 <b>Рыбаки в Гане превратили свои традиционные каноэ в плавучие океанские лаборатории</b>\n\nМестные рыбаки, которые уходят в Атлантику на сотни километров за уловом для своих общин, теперь помогают ученым изучать океан. Они установили на деревянные лодки компактные датчики для измерения температуры и параметров морской воды прямо во время промысла. Такой простой союз науки и народных промыслов делает труд рыбаков безопаснее и помогает лучше заботиться о морской экосистеме.\n\n<a href=\"https://phys.org/news/2026-12-ghana-canoes-ocean-observatories.html\">Источник: Phys.org</a>",
+   "country": "Гана",
+   "topic": "добрые истории про людей",
+   "important": false,
+   "images": [
+    "https://scx1.b-cdn.net/csz/news/tmb/2026/melissa-omand-with-fis.jpg"
+   ],
+   "made": 1797020870.9162297
+  }
+ ],
+ "slot": 25,
  "skipped": [
   "news.google.com/rss/articles/cbmiaefvx3lxte0zbxk0bll6tepqlv8wwu5rltg5qvc1adhwwjj5y1fvtfjgmjhenul5evnmy0fdq2dhwmpteut2zw8xswpqsju0amtpnjribuhqdvzhr1dlaupsc0rqcfyybnnfck1evxo3",
   "newatlas.com/consumer-tech/review-thermal-master-p3-lite"
  ],
- "last_post": 1797019200.819857
+ "last_post": 1797021000.5031948
 }
