@@ -22,10 +22,10 @@
   "goodnewsnetwork.org/facebook-post-kidney-transplants-pinellas-teachers",
   "esa.int/articles/about-us/directorates/science/first-images-from-roman-space-telescope-unveiled",
   "esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-s-asteroids-glimpsed-in-alignment",
-  "sciencenews.org/article/glrx2-gene-roller-pigeons-backflips"
+  "sciencenews.org/article/glrx2-gene-roller-pigeons-backflips",
+  "phys.org/news/2026-12-mistaken-fungi-loaves-reveal-indigenous.html"
  ],
  "countries": [
-  "Испания",
   "Великобритания",
   "Южная Корея",
   "Мир",
@@ -44,26 +44,14 @@
   "США",
   "Мир",
   "Европа",
-  "Мир"
+  "Мир",
+  "Бразилия"
  ],
- "queue": [
-  {
-   "link": "https://phys.org/news/2026-12-mistaken-fungi-loaves-reveal-indigenous.html",
-   "page": "https://phys.org/news/2026-12-mistaken-fungi-loaves-reveal-indigenous.html",
-   "text": "📍 Бразилия\n🍞 <b>В лесах Амазонии обнаружили древнейшие свидетельства выпечки хлеба</b>\n\nМеждународная группа исследователей выяснила, что коренные народы Южной Америки владели сложными технологиями хлебопечения задолго до прибытия европейцев. Загадочные округлые находки в почве, которые раньше ошибочно считали диковинными грибами, оказались окаменевшими древними караваями. Это открытие кардинально расширяет историю мировой кулинарии и показывает высокий уровень древней агрокультуры региона.\n\n<a href=\"https://phys.org/news/2026-12-mistaken-fungi-loaves-reveal-indigenous.html\">Источник: Phys.org</a>",
-   "country": "Бразилия",
-   "topic": "наука и открытия",
-   "important": true,
-   "images": [
-    "https://scx1.b-cdn.net/csz/news/tmb/2026/ancient-bread-technolo.jpg"
-   ],
-   "made": 1797010092.2485402
-  }
- ],
- "slot": 20,
+ "queue": [],
+ "slot": 21,
  "skipped": [
   "news.google.com/rss/articles/cbmiaefvx3lxte0zbxk0bll6tepqlv8wwu5rltg5qvc1adhwwjj5y1fvtfjgmjhenul5evnmy0fdq2dhwmpteut2zw8xswpqsju0amtpnjribuhqdvzhr1dlaupsc0rqcfyybnnfck1evxo3",
   "newatlas.com/consumer-tech/review-thermal-master-p3-lite"
  ],
- "last_post": 1797012001.2221425
+ "last_post": 1797013800.340738
 }
