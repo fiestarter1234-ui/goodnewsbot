@@ -1,0 +1,34 @@
+# Откуда бот берёт новости. Одна строка: Название | адрес RSS.
+# Строку можно удалить или закомментировать знаком # в начале.
+# Если какая-то лента не открывается, бот просто пропустит её.
+
+# Сайты только с хорошими новостями (на английском, но со всего мира)
+Good News Network | https://www.goodnewsnetwork.org/feed/
+Positive News | https://www.positive.news/feed/
+Reasons to be Cheerful | https://reasonstobecheerful.world/feed/
+The Optimist Daily | https://www.optimistdaily.com/feed/
+Good Good Good | https://www.goodgoodgood.co/articles/rss.xml
+The Guardian: The Upside | https://www.theguardian.com/world/series/the-upside/rss
+
+# Поиск Google News по разным странам и языкам (за последние 3 дня)
+Google News: Россия | https://news.google.com/rss/search?q=%22%D1%85%D0%BE%D1%80%D0%BE%D1%88%D0%B0%D1%8F%20%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%8C%22%20OR%20%22%D0%B4%D0%BE%D0%B1%D1%80%D0%B0%D1%8F%20%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%8F%22%20OR%20%22%D1%82%D1%80%D0%BE%D0%B3%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%8F%22%20when%3A3d&hl=ru&gl=RU&ceid=RU:ru
+Google News: Казахстан | https://news.google.com/rss/search?q=%22%D1%85%D0%BE%D1%80%D0%BE%D1%88%D0%B0%D1%8F%20%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D1%8C%22%20OR%20%22%D0%B4%D0%BE%D0%B1%D1%80%D0%B0%D1%8F%20%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%8F%22%20OR%20%22%D1%82%D1%80%D0%BE%D0%B3%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%BE%22%20when%3A3d&hl=ru&gl=KZ&ceid=KZ:ru
+Google News: Сербия | https://news.google.com/rss/search?q=%22%D0%BB%D0%B5%D0%BF%D0%B0%20%D0%B2%D0%B5%D1%81%D1%82%22%20OR%20%22%D0%BB%D0%B5%D0%BF%D0%B5%20%D0%B2%D0%B5%D1%81%D1%82%D0%B8%22%20OR%20%22%D0%B4%D0%B8%D1%80%D1%99%D0%B8%D0%B2%D0%BE%22%20when%3A3d&hl=sr&gl=RS&ceid=RS:sr
+Google News: Индия | https://news.google.com/rss/search?q=heartwarming%20OR%20uplifting%20when%3A3d&hl=en&gl=IN&ceid=IN:en
+Google News: Нигерия | https://news.google.com/rss/search?q=heartwarming%20OR%20%22good%20news%22%20when%3A3d&hl=en&gl=NG&ceid=NG:en
+Google News: Кения | https://news.google.com/rss/search?q=heartwarming%20OR%20%22good%20news%22%20when%3A3d&hl=en&gl=KE&ceid=KE:en
+Google News: Австралия | https://news.google.com/rss/search?q=heartwarming%20OR%20uplifting%20when%3A3d&hl=en&gl=AU&ceid=AU:en
+Google News: Филиппины | https://news.google.com/rss/search?q=heartwarming%20OR%20%22good%20news%22%20when%3A3d&hl=en&gl=PH&ceid=PH:en
+Google News: Канада | https://news.google.com/rss/search?q=heartwarming%20OR%20uplifting%20when%3A3d&hl=en&gl=CA&ceid=CA:en
+Google News: Мексика | https://news.google.com/rss/search?q=%22buenas%20noticias%22%20OR%20conmovedor%20OR%20%22historia%20conmovedora%22%20when%3A3d&hl=es-419&gl=MX&ceid=MX:es-419
+Google News: Аргентина | https://news.google.com/rss/search?q=%22buenas%20noticias%22%20OR%20conmovedor%20when%3A3d&hl=es-419&gl=AR&ceid=AR:es-419
+Google News: Испания | https://news.google.com/rss/search?q=%22buenas%20noticias%22%20OR%20conmovedor%20OR%20emotivo%20when%3A3d&hl=es&gl=ES&ceid=ES:es
+Google News: Бразилия | https://news.google.com/rss/search?q=%22boa%20not%C3%ADcia%22%20OR%20emocionante%20OR%20comovente%20when%3A3d&hl=pt-BR&gl=BR&ceid=BR:pt-419
+Google News: Франция | https://news.google.com/rss/search?q=%22bonne%20nouvelle%22%20OR%20%C3%A9mouvant%20OR%20touchant%20when%3A3d&hl=fr&gl=FR&ceid=FR:fr
+Google News: Германия | https://news.google.com/rss/search?q=%22gute%20Nachricht%22%20OR%20r%C3%BChrend%20OR%20herzerw%C3%A4rmend%20when%3A3d&hl=de&gl=DE&ceid=DE:de
+Google News: Италия | https://news.google.com/rss/search?q=%22buona%20notizia%22%20OR%20commovente%20when%3A3d&hl=it&gl=IT&ceid=IT:it
+Google News: Польша | https://news.google.com/rss/search?q=%22dobra%20wiadomo%C5%9B%C4%87%22%20OR%20wzruszaj%C4%85ca%20when%3A3d&hl=pl&gl=PL&ceid=PL:pl
+Google News: Турция | https://news.google.com/rss/search?q=%22g%C3%BCzel%20haber%22%20OR%20%22duyguland%C4%B1ran%22%20when%3A3d&hl=tr&gl=TR&ceid=TR:tr
+Google News: Япония | https://news.google.com/rss/search?q=%E5%BF%83%E6%B8%A9%E3%81%BE%E3%82%8B%20OR%20%E3%81%BB%E3%81%A3%E3%81%93%E3%82%8A%20when%3A3d&hl=ja&gl=JP&ceid=JP:ja
+Google News: Корея | https://news.google.com/rss/search?q=%ED%9B%88%ED%9B%88%ED%95%9C%20OR%20%EB%AF%B8%EB%8B%B4%20when%3A3d&hl=ko&gl=KR&ceid=KR:ko
+Google News: Индонезия | https://news.google.com/rss/search?q=%22kabar%20baik%22%20OR%20mengharukan%20when%3A3d&hl=id&gl=ID&ceid=ID:id

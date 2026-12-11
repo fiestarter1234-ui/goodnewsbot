@@ -1,0 +1,54 @@
+name: Хорошие новости
+
+on:
+  schedule:
+    # Время в UTC. Зимой Белград = UTC+1, летом UTC+2.
+    # Сейчас это 9:00, 14:00 и 20:00 по Белграду (летом на час позже).
+    - cron: "0 8,13,19 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Пробный запуск: только показать новости в логе, в канал не публиковать"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: good-news
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Найти и опубликовать новости
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          POSTS_PER_RUN: ${{ vars.POSTS_PER_RUN || '1' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: python bot.py
+
+      - name: Запомнить, что уже опубликовано
+        if: ${{ !inputs.dry_run }}
+        run: |
+          if git diff --quiet posted.json; then
+            echo "Нового нет, сохранять нечего."
+            exit 0
+          fi
+          git config user.name "good-news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add posted.json
+          git commit -m "Опубликованы новые новости"
+          git push

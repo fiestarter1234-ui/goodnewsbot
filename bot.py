@@ -1,0 +1,430 @@
+"""Бот хороших новостей для Telegram-канала.
+
+Запускается по расписанию в GitHub Actions. Берёт свежие статьи из RSS
+сайтов с хорошими новостями, просит Gemini выбрать самые интересные
+и написать короткий пост на русском, и публикует его в канал.
+
+Если ключа Gemini нет или он не сработал, публикует заголовок и ссылку.
+
+Нужны переменные окружения (секреты репозитория):
+  TELEGRAM_BOT_TOKEN   токен бота от @BotFather
+  TELEGRAM_CHANNEL_ID  @имя_канала или числовой id вида -100...
+  GEMINI_API_KEY       ключ из Google AI Studio (необязательно)
+
+Необязательные настройки:
+  POSTS_PER_RUN  сколько новостей публиковать за один запуск (по умолчанию 1)
+  GEMINI_MODEL   какую модель Gemini использовать
+  DRY_RUN        если "1", ничего не публикует, только показывает в логе
+"""
+
+import email.utils
+import html
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+FEEDS_FILE = os.path.join(ROOT, "feeds.txt")
+STATE_FILE = os.path.join(ROOT, "posted.json")
+TRUSTED_FILE = os.path.join(ROOT, "trusted_sources.txt")
+
+MAX_AGE_DAYS = 4          # статьи старше этого не берём
+MAX_CANDIDATES = 60       # сколько кандидатов показываем Gemini
+PER_FEED = 4              # не больше стольких статей с одной ленты, чтобы было разнообразие
+STATE_LIMIT = 1000        # сколько ссылок помним, чтобы не повторяться
+USER_AGENT = (
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 GoodNewsBot/1.0"
+)
+DEFAULT_MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]
+
+
+def log(*args):
+    print(*args, flush=True)
+
+
+# ---------- RSS ----------
+
+def http_get(url, timeout=25):
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def strip_tags(text):
+    text = re.sub(r"<[^>]+>", " ", text or "")
+    text = html.unescape(text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def local(tag):
+    return tag.rsplit("}", 1)[-1].lower()
+
+
+def child_text(el, *names):
+    for ch in el:
+        if local(ch.tag) in names and (ch.text or "").strip():
+            return ch.text.strip()
+    return ""
+
+
+def parse_date(value):
+    if not value:
+        return None
+    try:
+        dt = email.utils.parsedate_to_datetime(value)
+    except (TypeError, ValueError):
+        dt = None
+    if dt is None:
+        try:
+            dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
+def parse_feed(data, source_name):
+    items = []
+    root = ET.fromstring(data)
+    for el in root.iter():
+        name = local(el.tag)
+        if name not in ("item", "entry"):
+            continue
+        title = strip_tags(child_text(el, "title"))
+        link = child_text(el, "link") if name == "item" else ""
+        if not link:
+            for ch in el:
+                if local(ch.tag) == "link":
+                    href = ch.attrib.get("href")
+                    rel = ch.attrib.get("rel", "alternate")
+                    if href and rel == "alternate":
+                        link = href
+                        break
+                    if not link and (ch.text or "").strip():
+                        link = ch.text.strip()
+        summary = strip_tags(child_text(el, "description", "summary", "content"))[:600]
+        date = parse_date(child_text(el, "pubdate", "published", "updated", "date"))
+        # В Google News у каждой статьи своё издание: берём его имя
+        # и убираем его из хвоста заголовка ("Заголовок - Издание").
+        outlet = strip_tags(child_text(el, "source"))
+        outlet_url = ""
+        for ch in el:
+            if local(ch.tag) == "source":
+                outlet_url = ch.attrib.get("url", "")
+        if outlet and title.endswith(" - " + outlet):
+            title = title[: -len(outlet) - 3].strip()
+        if summary.startswith(title):
+            summary = ""
+        if title and link.startswith("http"):
+            items.append({
+                "title": title,
+                "link": link.strip(),
+                "summary": summary,
+                "date": date,
+                "source": outlet or source_name,
+                "source_url": outlet_url,
+                "feed": source_name,
+            })
+    return items
+
+
+def load_feeds():
+    feeds = []
+    with open(FEEDS_FILE, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if "|" in line:
+                name, url = [p.strip() for p in line.split("|", 1)]
+            else:
+                url = line
+                name = urllib.parse.urlparse(url).netloc.replace("www.", "")
+            feeds.append((name, url))
+    return feeds
+
+
+def load_trusted():
+    domains = set()
+    with open(TRUSTED_FILE, encoding="utf-8") as f:
+        for line in f:
+            line = line.split("#", 1)[0].strip().lower()
+            if line:
+                domains.add(line.replace("www.", ""))
+    return domains
+
+
+def is_trusted(item, trusted):
+    """Сайты из feeds.txt проверены вручную. Статьи из Google News
+    пропускаем, только если издание есть в trusted_sources.txt."""
+    host = urllib.parse.urlparse(item["link"]).netloc.lower()
+    if host != "news.google.com":
+        return True
+    src = urllib.parse.urlparse(item.get("source_url", "")).netloc.lower().replace("www.", "")
+    return any(src == d or src.endswith("." + d) for d in trusted)
+
+
+def collect_items():
+    trusted = load_trusted()
+    all_items = []
+    for name, url in load_feeds():
+        try:
+            raw = parse_feed(http_get(url), name)
+            items = [it for it in raw if is_trusted(it, trusted)]
+            log(f"OK   {name}: {len(items)} из {len(raw)} статей от проверенных изданий")
+            all_items.extend(items)
+        except Exception as e:  # один сломанный сайт не должен ронять бота
+            log(f"FAIL {name}: {e}")
+    return all_items
+
+
+# ---------- Память о том, что уже публиковали ----------
+
+def norm_link(link):
+    p = urllib.parse.urlparse(link)
+    return (p.netloc.replace("www.", "") + p.path).rstrip("/").lower()
+
+
+def load_state():
+    try:
+        with open(STATE_FILE, encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {"posted": []}
+
+
+def save_state(state):
+    state["posted"] = state["posted"][-STATE_LIMIT:]
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+
+
+def pick_candidates(items, state):
+    seen = set(state.get("posted", []))
+    seen_titles = set()
+    now = datetime.now(timezone.utc)
+    fresh = []
+    for it in items:
+        key = norm_link(it["link"])
+        tkey = it["title"].lower()
+        if key in seen or tkey in seen_titles:
+            continue
+        if it["date"] and now - it["date"] > timedelta(days=MAX_AGE_DAYS):
+            continue
+        seen_titles.add(tkey)
+        fresh.append(it)
+    far_past = datetime(1970, 1, 1, tzinfo=timezone.utc)
+    fresh.sort(key=lambda x: x["date"] or far_past, reverse=True)
+    # Берём понемногу из каждой ленты по кругу, чтобы новости
+    # были из разных стран, а не только из одной большой ленты.
+    by_feed = {}
+    for it in fresh:
+        by_feed.setdefault(it["feed"], []).append(it)
+    result = []
+    for rnd in range(PER_FEED):
+        for feed_items in by_feed.values():
+            if rnd < len(feed_items):
+                result.append(feed_items[rnd])
+    return result[:MAX_CANDIDATES]
+
+
+# ---------- Gemini ----------
+
+PROMPT = """Ты редактор Telegram-канала с хорошими новостями со всего мира.
+Цель канала: чтобы люди читали и у них поднималось настроение. Негатива
+в жизни и так хватает, поэтому здесь только светлые и тёплые истории.
+Аудитория русскоязычная. Ниже список свежих статей на разных языках.
+
+Выбери {n} самых интересных и по-настоящему радостных новостей.
+Подходят: добрые поступки людей, спасённые и найденные животные,
+открытия в науке и медицине, изобретения, природа и экология,
+рекорды и победы обычных людей, необычные и удивительные истории.
+
+Строго НЕ подходят:
+- хорошее на фоне беды: выжившие в катастрофах, войне, терактах,
+  преступлениях, смерти, тяжёлые болезни, похороны, трагедии;
+- политика, выборы, войны, санкции, экономика, курсы валют, бизнес;
+- реклама, скидки, подборки товаров, гороскопы, рецепты, советы;
+- светская хроника и новости про одну знаменитость;
+- повторы одной и той же темы.
+- жёлтая пресса и кликбейт: сенсации без доказательств, "чудо-лекарства",
+  "учёные доказали" без названия исследования, слухи, "по словам
+  пользователей соцсетей", розыгрыши, сатира, первоапрельские шутки;
+- непроверенные истории из соцсетей без подтверждения издания.
+Бери только реальные события, о которых сообщает само издание:
+кто, что, где сделал, с конкретными именами, местами или организациями.
+Если сомневаешься, правда ли это или поднимет ли новость настроение,
+не бери её.
+
+Важно разнообразие стран: старайся брать новости из разных стран
+и частей света, а не только из США и Великобритании.
+{recent}
+Для каждой выбранной новости напиши пост на русском:
+- country: страна, где это произошло, по-русски (например "Япония");
+  если это весь мир или непонятно, напиши "Мир";
+- title: короткий цепкий заголовок, до 90 символов, без кавычек и эмодзи;
+- text: 2-4 предложения простым, живым и тёплым языком: что случилось
+  и почему это хорошо;
+- emoji: одно подходящее эмодзи.
+Пиши только то, что есть в статье, ничего не выдумывай.
+
+Ответь строго JSON вида:
+{{"posts": [{{"index": <номер статьи>, "country": "...", "emoji": "...", "title": "...", "text": "..."}}]}}
+
+Статьи:
+{articles}
+"""
+
+
+def gemini_request(model, key, prompt):
+    url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
+           f"{model}:generateContent")
+    body = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7},
+    }
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json", "x-goog-api-key": key},
+    )
+    with urllib.request.urlopen(req, timeout=90) as resp:
+        data = json.loads(resp.read())
+    text = "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
+    text = re.sub(r"^```(?:json)?|```$", "", text.strip()).strip()
+    return json.loads(text)
+
+
+def ask_gemini(candidates, n, recent_countries):
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        log("Ключа GEMINI_API_KEY нет, публикую без ИИ.")
+        return None
+    articles = "\n\n".join(
+        f"[{i}] {c['title']}\nИсточник: {c['source']}\n{c['summary'][:400]}"
+        for i, c in enumerate(candidates)
+    )
+    recent = ""
+    if recent_countries:
+        recent = ("В последних постах уже были: " + ", ".join(recent_countries[-6:])
+                  + ". Если есть хорошие варианты, возьми другую страну.\n")
+    prompt = PROMPT.format(n=n, articles=articles, recent=recent)
+    models = [os.environ["GEMINI_MODEL"]] if os.environ.get("GEMINI_MODEL") else DEFAULT_MODELS
+    for model in models:
+        for attempt in range(2):
+            try:
+                result = gemini_request(model, key, prompt)
+                posts = []
+                for p in result.get("posts", []):
+                    idx = int(p["index"])
+                    if 0 <= idx < len(candidates) and p.get("title") and p.get("text"):
+                        posts.append((candidates[idx], p))
+                if posts:
+                    log(f"Gemini ({model}) выбрал {len(posts)} новост(и).")
+                    return posts[:n]
+                log(f"Gemini ({model}) вернул пустой ответ.")
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode(errors="replace")[:300]
+                log(f"Gemini ({model}) ошибка {e.code}: {detail}")
+                if e.code in (400, 401, 403, 404):
+                    break  # эта модель или ключ не подходят, пробуем следующую
+            except Exception as e:
+                log(f"Gemini ({model}) сбой: {e}")
+            time.sleep(5)
+    log("Gemini не помог, публикую без ИИ.")
+    return None
+
+
+# ---------- Telegram ----------
+
+def format_ai_post(item, p):
+    emoji = (p.get("emoji") or "🌍").strip()[:4]
+    country = (p.get("country") or "").strip()
+    head = f"📍 {html.escape(country)}\n" if country else ""
+    return (
+        f"{head}{emoji} <b>{html.escape(p['title'].strip())}</b>\n\n"
+        f"{html.escape(p['text'].strip())}\n\n"
+        f'<a href="{html.escape(item["link"], quote=True)}">Источник: {html.escape(item["source"])}</a>'
+    )
+
+
+def format_plain_post(item):
+    return (
+        f"🌍 <b>{html.escape(item['title'])}</b>\n\n"
+        f'<a href="{html.escape(item["link"], quote=True)}">Читать: {html.escape(item["source"])}</a>'
+    )
+
+
+def send_telegram(text):
+    token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
+    chat_id = os.environ["TELEGRAM_CHANNEL_ID"].strip()
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    body = urllib.parse.urlencode({
+        "chat_id": chat_id,
+        "text": text,
+        "parse_mode": "HTML",
+    }).encode()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, data=body), timeout=30) as resp:
+            data = json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        data = json.loads(e.read() or b"{}")
+    if not data.get("ok"):
+        raise RuntimeError(f"Telegram не принял сообщение: {data.get('description')}")
+
+
+# ---------- Главное ----------
+
+def main():
+    dry_run = os.environ.get("DRY_RUN", "").strip() in ("1", "true", "yes")
+    n = max(1, int(os.environ.get("POSTS_PER_RUN", "1") or 1))
+
+    if not dry_run:
+        missing = [k for k in ("TELEGRAM_BOT_TOKEN", "TELEGRAM_CHANNEL_ID") if not os.environ.get(k, "").strip()]
+        if missing:
+            log("Не хватает секретов: " + ", ".join(missing))
+            log("Добавь их в Settings → Secrets and variables → Actions.")
+            sys.exit(1)
+
+    state = load_state()
+    candidates = pick_candidates(collect_items(), state)
+    log(f"Новых кандидатов: {len(candidates)}")
+    if not candidates:
+        log("Свежих новостей пока нет, попробую в следующий раз.")
+        return
+
+    chosen = ask_gemini(candidates, n, state.get("countries", []))
+    if chosen:
+        posts = [(item, format_ai_post(item, p), p.get("country", "")) for item, p in chosen]
+    else:
+        posts = [(item, format_plain_post(item), "") for item in candidates[:n]]
+
+    sent = 0
+    for item, text, country in posts:
+        log("-" * 40 + "\n" + text)
+        if dry_run:
+            continue
+        send_telegram(text)
+        state.setdefault("posted", []).append(norm_link(item["link"]))
+        if country:
+            state["countries"] = (state.get("countries", []) + [country])[-20:]
+        sent += 1
+        time.sleep(3)
+
+    if sent:
+        save_state(state)
+    log(f"Готово. Опубликовано: {sent}" + (" (пробный запуск)" if dry_run else ""))
+
+
+if __name__ == "__main__":
+    main()
