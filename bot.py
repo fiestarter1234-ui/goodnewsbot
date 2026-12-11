@@ -802,6 +802,7 @@ def publish(state, post, dry_run):
         return False
     send_telegram(text, files)
     state["slot"] = state.get("slot", 0) + 1
+    state["last_post"] = time.time()
     state.setdefault("posted", []).append(norm_link(link))
     if post.get("country"):
         state["countries"] = (state.get("countries", []) + [post["country"]])[-20:]
@@ -906,6 +907,10 @@ def main():
             sys.exit(1)
 
     state = load_state()
+    gap = int(os.environ.get("MIN_GAP_MINUTES", "0") or 0)
+    if gap and time.time() - state.get("last_post", 0) < gap * 60:
+        log(f"Последний пост был меньше {gap} минут назад, жду следующего раза.")
+        return
     sent = 0
     rounds = 0
     max_rounds = 1 if dry_run else 2  # не больше двух запросов к Gemini за запуск

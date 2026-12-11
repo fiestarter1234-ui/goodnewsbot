@@ -3,11 +3,11 @@ name: Хорошие новости
 on:
   schedule:
     # Время в UTC. Зимой Белград = UTC+1, летом UTC+2.
-    # Сейчас это каждые полчаса с 8:05 до 22:05 по Белграду, 29 постов в день
-    # (летом всё на час позже). 5 минут сдвига: в начале часа GitHub
-    # перегружен и чаще опаздывает с запуском.
-    - cron: "5,35 7-20 * * *"
-    - cron: "5 21 * * *"
+    # GitHub часто пропускает или задерживает частые расписания, поэтому
+    # один запуск работает долго: публикует пост каждые полчаса (в :05 и :35)
+    # до 5,5 часов, потом его сменяет следующий запуск. Пока бот работает,
+    # новые запуски ждут в очереди. Посты идут с 8:05 до 22:05 по Белграду.
+    - cron: "5 7-20 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -23,13 +23,14 @@ permissions:
   contents: write
 
 concurrency:
-  group: good-news
+  # Расписание и ручные запуски не ждут друг друга.
+  group: good-news-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
 
@@ -49,26 +50,15 @@ jobs:
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
           TEST_IMAGE_URL: ${{ inputs.test_image_url }}
+          EVENT: ${{ github.event_name }}
         run: |
-          if [ -n "$TEST_IMAGE_URL" ]; then
-            python bot.py --test-image "$TEST_IMAGE_URL"
-          else
-            python bot.py
-          fi
-
-      - name: Запомнить, что уже опубликовано
-        if: ${{ !inputs.dry_run && !inputs.test_image_url }}
-        run: |
-          if git diff --quiet posted.json; then
-            echo "Нового нет, сохранять нечего."
-            exit 0
-          fi
           git config user.name "good-news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add posted.json
-          git commit -m "Опубликованы новые новости"
-          for i in 1 2 3; do
-            git pull --rebase origin main && git push && exit 0
-            sleep 5
-          done
-          exit 1
+          if [ -n "$TEST_IMAGE_URL" ]; then
+            python bot.py --test-image "$TEST_IMAGE_URL"
+          elif [ "$EVENT" != "schedule" ]; then
+            python bot.py
+            if [ -z "$DRY_RUN" ]; then bash save_state.sh; fi
+          else
+            bash loop.sh
+          fi
