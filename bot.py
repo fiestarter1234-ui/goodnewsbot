@@ -637,7 +637,8 @@ def main():
                     ]
                 else:
                     for l, t, c, im in extra:
-                        log("(в запас)\n" + t + "\nКартинки: " + (", ".join(im) if im else "нет"))
+                        log("(в запас)")
+                        publish(state, l, t, c, True, im)
             else:
                 # Без ИИ берём только с сайтов хороших новостей: там всё уже
                 # отобрано людьми, а Google News без фильтра может дать что угодно.
