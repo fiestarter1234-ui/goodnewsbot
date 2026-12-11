@@ -10,7 +10,8 @@
   "esa.int/articles/about-us/directorates/science/bepicolombo/arrival-bepicolombo-becomes-first-two-spacecraft-mission-at-mercury",
   "news.google.com/rss/articles/cbmimwjbvv95cuxnx0u4uepwsvpvdu12vgxxx3vqtvrtse8xt19vevhhdmvfvmvzdktiodg2snnzotnrzvdbsthark1lukv2wexytdnwqujdvtvly3nvwklxbmvpqm5vbexwrgvknkrsuvezmlhwz3y4y0pfu3f4z2v0avratvy1xzfkanfxa2qxmwjgrnpfqzlzrs03czdzrwhwalhvefznqvdsytfhtetddkdyrmnqqut4ou1hrwvwywj2nexiumhxrhdgv1j3nmrhegvtavdalwvyqznyzfbtqw9jdhzfa0xwngpux3lqtgrmdvvosfvsa1ljbzfpv1bpofixn3dsduptoxvdmzbmrgdkm21nwernyvjrwhhmsuxycjjn0gggakfvx3lxtfbdd0xtehlmrf9hotnxt1jcexljdmnyn3rkmweydjk2sgxwx1duaknsrujyml94zgs4vxljykk3s3vhrtlmwuhpcuyymfoxaxf3v21kujrarmpieduzbzjmv1dqovdiu09od19lteu5yutktmphy1huchryyll5ltrfn3f6rfhfskd2rwt1wejjevytcdnstlo2dkxryzrwa1qtcm80qm53nw43x2q1zkxrrvnlrffjny1rsm5jtnbvtlnpsgtbmji3agpqruzocvbvwek4u0z3wxfiz0lhxzbjre81zxzlve0zvml0x3dzugxnc2zlcuxqnwhxunrrlxkxdfn4zm1ymutimlfgcexmyvdeourwqk9vwjriu0z4vg",
   "esa.int/articles/about-us/directorates/technology-engineering-and-quality/deep-space-first-hera-asteroid-mission-learns-to-fly-itself",
-  "nplus1.ru/news/2026/12/10/wisdom-2026"
+  "nplus1.ru/news/2026/12/10/wisdom-2026",
+  "goodgoodgood.co/articles/brazil-i-brake-for-animals-campaign"
  ],
  "countries": [
   "Таиланд",
@@ -23,8 +24,32 @@
   "Мир",
   "Коста-Рика",
   "Германия",
-  "США"
+  "США",
+  "Бразилия"
  ],
- "queue": [],
- "slot": 8
+ "queue": [
+  {
+   "link": "https://www.sciencedaily.com/releases/2026/12/261209235641.htm",
+   "page": "https://www.sciencedaily.com/releases/2026/12/261209235641.htm",
+   "text": "📍 Мир\n🌍 <b>Космический аппарат NASA сделал потрясающие снимки Земли</b>\n\nНаправляющийся к Юпитеру аппарат Europa Clipper успешно провел гравитационный маневр возле нашей планеты. Во время пролета зонд сделал впечатляющие инфракрасные снимки Земли в виде тонкого серпа и успешно протестировал свои научные приборы.\n\n<a href=\"https://www.sciencedaily.com/releases/2026/12/261209235641.htm\">Источник: ScienceDaily</a>",
+   "country": "Мир",
+   "topic": "космос",
+   "important": true,
+   "images": [
+    "https://www.sciencedaily.com/images/1920/nasa-europa-clipper-earth-captured-in-infrared-during-flyby.webp"
+   ],
+   "made": 1796966724.6909616
+  },
+  {
+   "link": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE0zbXk0bll6TEpQLV8wWU5rLTg5QVc1aDhwWjJ5Y1FvTFJGMjhENUl5eVNMY0FDQ2dhWmpTeUt2ZW8xSWpQSjU0amtpNjRIbUhqdVZhR1dlaUpSc0RQcFYybnNfck1EVXo3?oc=5",
+   "page": "https://mainichi.jp/articles/20261209/ddl/k31/100/232000c",
+   "text": "📍 Япония\n🦆 <b>В японском городе Хино заметили прилет сотен ярких уточек</b>\n\nВ префектуре Тоттори была запечатлена удивительная картина: на водоем прилетели около 800 птиц-мандаринок. Дружно плавающие разноцветные уточки вызывают искреннюю улыбку и создают по-настоящему теплую атмосферу.\n\n<a href=\"https://mainichi.jp/articles/20261209/ddl/k31/100/232000c\">Источник: 毎日新聞</a>",
+   "country": "Япония",
+   "topic": "животные",
+   "important": false,
+   "images": [],
+   "made": 1796966725.1937892
+  }
+ ],
+ "slot": 9
 }
