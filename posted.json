@@ -27,10 +27,10 @@
   "goodgoodgood.co/articles/mckenna-grace-hunger-games-childrens-hospital",
   "livescience.com/health/cancer/a-new-study-shows-how-male-hormones-protect-the-prostate-and-it-may-help-improve-cancer-therapy",
   "goodgoodgood.co/articles/electric-vehicles-outselling-gas-europe",
-  "phys.org/news/2026-12-ancient-toothed-whale-fossil-reveals.html"
+  "phys.org/news/2026-12-ancient-toothed-whale-fossil-reveals.html",
+  "newatlas.com/medical-devices/fiwas-wireless-wearable-stethoscope-clothing"
  ],
  "countries": [
-  "Коста-Рика",
   "Германия",
   "США",
   "Бразилия",
@@ -49,19 +49,10 @@
   "США",
   "Мир",
   "Европа",
-  "Новая Зеландия"
+  "Новая Зеландия",
+  "Сингапур"
  ],
  "queue": [
-  {
-   "link": "https://newatlas.com/medical-devices/fiwas-wireless-wearable-stethoscope-clothing/",
-   "page": "https://newatlas.com/medical-devices/fiwas-wireless-wearable-stethoscope-clothing/",
-   "text": "📍 Сингапур\n🩺 <b>Инженеры превратили обычную одежду в портативный стетоскоп</b>\n\nНовая технология под названием FiWAS позволяет встраивать акустические датчики прямо в ткань повседневных вещей. Одежда превращается в незаметный стетоскоп, который непрерывно слушает звуки сердца и легких пациента без громоздких приборов и проводов. Это позволит врачам вовремя замечать тревожные изменения в организме, пока человек просто занимается своими делами.\n\n<a href=\"https://newatlas.com/medical-devices/fiwas-wireless-wearable-stethoscope-clothing/\">Источник: New Atlas</a>",
-   "country": "Сингапур",
-   "topic": "технологии и изобретения",
-   "important": true,
-   "images": [],
-   "made": 1797020870.8538911
-  },
   {
    "link": "https://phys.org/news/2026-12-ghana-canoes-ocean-observatories.html",
    "page": "https://phys.org/news/2026-12-ghana-canoes-ocean-observatories.html",
@@ -75,10 +66,10 @@
    "made": 1797020870.9162297
   }
  ],
- "slot": 25,
+ "slot": 26,
  "skipped": [
   "news.google.com/rss/articles/cbmiaefvx3lxte0zbxk0bll6tepqlv8wwu5rltg5qvc1adhwwjj5y1fvtfjgmjhenul5evnmy0fdq2dhwmpteut2zw8xswpqsju0amtpnjribuhqdvzhr1dlaupsc0rqcfyybnnfck1evxo3",
   "newatlas.com/consumer-tech/review-thermal-master-p3-lite"
  ],
- "last_post": 1797021000.5031948
+ "last_post": 1797022800.4999902
 }
