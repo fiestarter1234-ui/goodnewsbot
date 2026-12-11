@@ -137,6 +137,17 @@ def parse_feed(data, source_name):
             title = title[: -len(outlet) - 3].strip()
         if summary.startswith(title):
             summary = ""
+        images = []
+        for ch in el.iter():
+            tag = local(ch.tag)
+            url = ch.attrib.get("url", "")
+            if tag in ("content", "thumbnail") and url:
+                if ch.attrib.get("medium", "image") == "image" or ch.attrib.get("type", "").startswith("image"):
+                    images.append(url)
+            elif tag == "enclosure" and url and ch.attrib.get("type", "").startswith("image"):
+                images.append(url)
+            elif tag in ("description", "encoded", "content", "summary") and ch.text:
+                images += re.findall(r'<img[^>]+src=["\'](https?://[^"\']+)', ch.text)
         if title and link.startswith("http"):
             items.append({
                 "title": title,
@@ -146,6 +157,7 @@ def parse_feed(data, source_name):
                 "source": outlet or source_name,
                 "source_url": outlet_url,
                 "feed": source_name,
+                "images": images,
             })
     return items
 
@@ -370,7 +382,7 @@ def ask_gemini(candidates, n, recent_countries, topics=None):
     return None
 
 
-# ---------- Telegram ----------
+# ---------- Оформление поста ----------
 
 def format_ai_post(item, p):
     emoji = (p.get("emoji") or "🌍").strip()[:4]
@@ -390,32 +402,120 @@ def format_plain_post(item):
     )
 
 
-def send_telegram(text):
-    token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
-    chat_id = os.environ["TELEGRAM_CHANNEL_ID"].strip()
-    url = f"https://api.telegram.org/bot{token}/sendMessage"
-    body = urllib.parse.urlencode({
-        "chat_id": chat_id,
-        "text": text,
-        "parse_mode": "HTML",
-        "disable_notification": "true",  # без звука: подписчики читают, когда удобно
-    }).encode()
+# ---------- Картинки ----------
+
+BAD_IMAGE = re.compile(r"logo|icon|avatar|sprite|placeholder|default|blank|pixel|\.svg|\.gif", re.I)
+
+
+def image_key(url):
+    """Ключ для сравнения картинок: одна и та же картинка часто лежит
+    в разных размерах (photo-1024x768.jpg и photo.jpg)."""
+    path = urllib.parse.urlparse(url).path.lower()
+    name = path.rsplit("/", 1)[-1]
+    name = re.sub(r"\.(jpe?g|png|webp)$", "", name)
+    name = re.sub(r"[-_](\d{2,4}x\d{2,4}|scaled|large|medium|small|thumb\w*|\d{3,4}w?)$", "", name)
+    return name
+
+
+def page_images(link):
+    """og:image и twitter:image со страницы статьи."""
+    if urllib.parse.urlparse(link).netloc == "news.google.com":
+        return []  # ссылки Google News ведут на переходник без картинок
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, data=body), timeout=30) as resp:
+        raw = http_get(link, timeout=20)[:400000].decode("utf-8", errors="replace")
+    except Exception as e:
+        log(f"Не открыл страницу для картинки: {e}")
+        return []
+    found = []
+    for m in re.finditer(r"<meta[^>]+>", raw, re.I):
+        tag = m.group(0)
+        if re.search(r'(property|name)=["\'](og:image(:secure_url)?|twitter:image(:src)?)["\']', tag, re.I):
+            c = re.search(r'content=["\']([^"\']+)', tag, re.I)
+            if c:
+                found.append(html.unescape(c.group(1)))
+    return found
+
+
+def pick_images(item, limit=2):
+    result, keys = [], set()
+    for url in page_images(item["link"]) + item.get("images", []):
+        url = url.strip()
+        if url.startswith("//"):
+            url = "https:" + url
+        if not url.startswith("http") or BAD_IMAGE.search(url):
+            continue
+        key = image_key(url)
+        if key in keys:
+            continue
+        keys.add(key)
+        result.append(url)
+        if len(result) >= limit:
+            break
+    return result
+
+
+# ---------- Telegram ----------
+
+def tg_call(method, params):
+    token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
+    url = f"https://api.telegram.org/bot{token}/{method}"
+    body = urllib.parse.urlencode(params).encode()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, data=body), timeout=60) as resp:
             data = json.loads(resp.read())
     except urllib.error.HTTPError as e:
         data = json.loads(e.read() or b"{}")
+    return data
+
+
+def fit_caption(text, limit=1000):
+    """Подпись к фото в Telegram не длиннее 1024 символов (без HTML-тегов)."""
+    plain_len = len(html.unescape(re.sub(r"<[^>]+>", "", text)))
+    if plain_len <= limit:
+        return text
+    head, _, tail = text.rpartition("\n\n")   # tail = ссылка на источник
+    body = head
+    while len(html.unescape(re.sub(r"<[^>]+>", "", body + "\n\n" + tail))) > limit - 1 and " " in body:
+        body = body.rsplit(" ", 1)[0]
+    return body.rstrip(" ,.;:") + "…\n\n" + tail
+
+
+def send_telegram(text, images=None):
+    chat_id = os.environ["TELEGRAM_CHANNEL_ID"].strip()
+    base = {"chat_id": chat_id, "disable_notification": "true"}  # без звука
+    images = images or []
+    caption = fit_caption(text)
+
+    if len(images) >= 2:
+        media = [{"type": "photo", "media": images[0], "caption": caption, "parse_mode": "HTML"},
+                 {"type": "photo", "media": images[1]}]
+        data = tg_call("sendMediaGroup", {**base, "media": json.dumps(media)})
+        if data.get("ok"):
+            log("Отправил альбом из 2 фото.")
+            return
+        log(f"Альбом не прошёл ({data.get('description')}), пробую одно фото.")
+    for img in images[:2]:
+        data = tg_call("sendPhoto", {**base, "photo": img, "caption": caption, "parse_mode": "HTML"})
+        if data.get("ok"):
+            log("Отправил с фото.")
+            return
+        log(f"Фото не прошло ({data.get('description')}).")
+    # Без картинки: просто текст, без превью ссылки на иностранном языке.
+    data = tg_call("sendMessage", {**base, "text": text, "parse_mode": "HTML",
+                                   "link_preview_options": json.dumps({"is_disabled": True})})
     if not data.get("ok"):
         raise RuntimeError(f"Telegram не принял сообщение: {data.get('description')}")
+    log("Отправил текстом.")
 
 
 # ---------- Главное ----------
 
-def publish(state, link, text, country, dry_run):
+def publish(state, link, text, country, dry_run, images=None):
     log("-" * 40 + "\n" + text)
+    log("Картинки: " + (", ".join(images) if images else "нет"))
     if dry_run:
         return False
-    send_telegram(text)
+    send_telegram(text, images)
     state["slot"] = state.get("slot", 0) + 1
     state.setdefault("posted", []).append(norm_link(link))
     if country:
@@ -455,7 +555,7 @@ def main():
         if not q:
             break
         log("Беру готовый пост из запаса.")
-        if publish(state, q["link"], q["text"], q.get("country", ""), dry_run):
+        if publish(state, q["link"], q["text"], q.get("country", ""), dry_run, q.get("images")):
             sent += 1
             time.sleep(3)
         elif dry_run:
@@ -474,17 +574,17 @@ def main():
             log("Темы следующих постов: " + ", ".join(topics))
             chosen = ask_gemini(candidates, need + AHEAD, state.get("countries", []), topics)
             if chosen:
-                posts = [(item["link"], format_ai_post(item, p), p.get("country", ""))
-                         for item, p in chosen]
+                posts = [(item["link"], format_ai_post(item, p), p.get("country", ""),
+                          pick_images(item)) for item, p in chosen]
                 now_posts, extra = posts[:need], posts[need:]
                 if not dry_run:
                     state["queue"] = state.get("queue", []) + [
-                        {"link": l, "text": t, "country": c, "made": time.time()}
-                        for l, t, c in extra
+                        {"link": l, "text": t, "country": c, "images": im, "made": time.time()}
+                        for l, t, c, im in extra
                     ]
                 else:
-                    for l, t, c in extra:
-                        log("(в запас)\n" + t)
+                    for l, t, c, im in extra:
+                        log("(в запас)\n" + t + "\nКартинки: " + (", ".join(im) if im else "нет"))
             else:
                 # Без ИИ берём только с сайтов хороших новостей: там всё уже
                 # отобрано людьми, а Google News без фильтра может дать что угодно.
@@ -492,9 +592,9 @@ def main():
                            if urllib.parse.urlparse(c["link"]).netloc != "news.google.com"]
                 if not curated:
                     log("Без ИИ нечего публиковать: нет свежих статей с сайтов хороших новостей.")
-                now_posts = [(c["link"], format_plain_post(c), "") for c in curated[:need]]
-            for link, text, country in now_posts:
-                if publish(state, link, text, country, dry_run):
+                now_posts = [(c["link"], format_plain_post(c), "", pick_images(c)) for c in curated[:need]]
+            for link, text, country, imgs in now_posts:
+                if publish(state, link, text, country, dry_run, imgs):
                     sent += 1
                     time.sleep(3)
 
