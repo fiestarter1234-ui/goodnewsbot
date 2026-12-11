@@ -15,7 +15,8 @@
   "sciencedaily.com/releases/2026/12/261209235641.htm",
   "news.google.com/rss/articles/cbmid0fvx3lxte8tajvhcm82sklqchjim2xlb19rsenfddloudzqr2dry1jometqmk9pnwxezkoyu3u5eugwofpkbwptse9qudzcelg2nwzwykhnawdgz3jcluhplvzsbg9yquvkofe3em9xyuxsmg1scffyumvvohhv0gf3qvvfexfmtzjox09nounutejyuhn1aniwywn3ejhlzk9csflorv9wyzdwte5tddfkvldfx2npumjvzjrbnnluehfhrli5enrqsklpwez3mkt3tfzom2xxbe5ia2pndkdwbfptrzfka1vfcmhrs3jesdqxog94cvu",
   "sciencedaily.com/releases/2026/12/261209014632.htm",
-  "science.nasa.gov/get-involved/citizen-science/1000-nasa-volunteers-have-co-authored-scientific-papers"
+  "science.nasa.gov/get-involved/citizen-science/1000-nasa-volunteers-have-co-authored-scientific-papers",
+  "nplus1.ru/news/2026/12/11/vilpa-and-dementia"
  ],
  "countries": [
   "Таиланд",
@@ -33,11 +34,45 @@
   "Мир",
   "Великобритания",
   "Мир",
-  "США"
+  "США",
+  "Австралия"
  ],
- "queue": [],
- "slot": 13,
+ "queue": [
+  {
+   "link": "https://reasonstobecheerful.world/passive-solar-heating-ladakh/",
+   "page": "https://reasonstobecheerful.world/passive-solar-heating-ladakh/",
+   "text": "📍 Индия\n☀️ <b>В суровых Гималаях строят дома, которые согревает солнце</b>\n\nВ высокогорном регионе Ладакх зимние температуры опускаются глубоко ниже нуля, но здесь научились строить тёплые дома без печей и обогревателей. Специальная пассивная солнечная архитектура и местные материалы позволяют удерживать солнечное тепло всю зиму. Технология бережёт горные леса от вырубки на дрова и избавляет жителей от вредного печного дыма.\n\n<a href=\"https://reasonstobecheerful.world/passive-solar-heating-ladakh/\">Источник: Reasons to be Cheerful</a>",
+   "country": "Индия",
+   "topic": "природа и экология",
+   "important": false,
+   "images": [
+    "https://reasonstobecheerful.world/wp-content/uploads/2026/12/The-south-facing-double-glazed-wall-of-Sonam-Wangchuks-house-pic-Geetanjali-Krishna.jpg",
+    "https://reasonstobecheerful.world/wp-content/uploads/2026/12/The-southern-wall-of-a-PSH-building-Ray-is-building-Pic-courtesy-Shubham-Ray.jpeg",
+    "https://reasonstobecheerful.world/wp-content/uploads/2026/12/Roof-insulation-in-progress.-Pic-courtesy-Shubham-Ray-scaled.jpeg",
+    "https://reasonstobecheerful.world/wp-content/uploads/2026/12/Wangchuk-again-pic-Geetanjali-Krishna.jpg"
+   ],
+   "made": 1797001116.7617385
+  },
+  {
+   "link": "https://www.sciencenews.org/article/ai-smellorator-scents",
+   "page": "https://www.sciencenews.org/article/ai-smellorator-scents",
+   "text": "📍 США\n🌸 <b>Умная система научилась воссоздавать запахи тёплых воспоминаний</b>\n\nУчёные разработали систему на основе искусственного интеллекта, способную составлять индивидуальные ароматы по словесному описанию. Устройство может передать даже такие тонкие оттенки, как запах медового месяца на морском побережье или объятий родного человека. В будущем это позволит сохранять и оживлять дорогие сердцу воспоминания через запахи так же просто, как на фотографиях.\n\n<a href=\"https://www.sciencenews.org/article/ai-smellorator-scents\">Источник: Science News</a>",
+   "country": "США",
+   "topic": "наука и открытия",
+   "important": false,
+   "images": [
+    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/12/120826_KH_smellerator_main.jpg",
+    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/12/120826_KH_smellerator_inline.jpg",
+    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/11/112326_KHEC_Riemann_main.jpg",
+    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/12/120826_MR_alpha-gal_main.jpg",
+    "https://media.sciencenews.org/wp-content/uploads/sites/2/2026/11/111726_MB_star-merger_main.jpg"
+   ],
+   "made": 1797001116.9392662
+  }
+ ],
+ "slot": 14,
  "skipped": [
   "news.google.com/rss/articles/cbmiaefvx3lxte0zbxk0bll6tepqlv8wwu5rltg5qvc1adhwwjj5y1fvtfjgmjhenul5evnmy0fdq2dhwmpteut2zw8xswpqsju0amtpnjribuhqdvzhr1dlaupsc0rqcfyybnnfck1evxo3"
- ]
+ ],
+ "last_post": 1797001200.8260398
 }
