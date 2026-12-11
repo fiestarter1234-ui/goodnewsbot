@@ -25,10 +25,10 @@
   "sciencenews.org/article/glrx2-gene-roller-pigeons-backflips",
   "phys.org/news/2026-12-mistaken-fungi-loaves-reveal-indigenous.html",
   "goodgoodgood.co/articles/mckenna-grace-hunger-games-childrens-hospital",
-  "livescience.com/health/cancer/a-new-study-shows-how-male-hormones-protect-the-prostate-and-it-may-help-improve-cancer-therapy"
+  "livescience.com/health/cancer/a-new-study-shows-how-male-hormones-protect-the-prostate-and-it-may-help-improve-cancer-therapy",
+  "goodgoodgood.co/articles/electric-vehicles-outselling-gas-europe"
  ],
  "countries": [
-  "Мир",
   "Мир",
   "Коста-Рика",
   "Германия",
@@ -47,26 +47,14 @@
   "Мир",
   "Бразилия",
   "США",
-  "Мир"
+  "Мир",
+  "Европа"
  ],
- "queue": [
-  {
-   "link": "https://www.goodgoodgood.co/articles/electric-vehicles-outselling-gas-europe",
-   "page": "https://www.goodgoodgood.co/articles/electric-vehicles-outselling-gas-europe",
-   "text": "📍 Европа\n🌱 <b>Электромобили в Европе впервые обогнали по продажам бензиновые машины</b>\n\nЕвропейский союз преодолел знаковый рубеж на пути к зеленому транспорту. За прошедший год европейцы приобрели больше полностью электрических автомобилей, чем моделей с классическими бензиновыми двигателями. Такой переход помогает заметно снизить объем вредных выхлопов и делает воздух в городах чище.\n\n<a href=\"https://www.goodgoodgood.co/articles/electric-vehicles-outselling-gas-europe\">Источник: Good Good Good</a>",
-   "country": "Европа",
-   "topic": "природа и экология",
-   "important": true,
-   "images": [
-    "https://cdn.prod.website-files.com/6ac7f2e22eaacd2873850a17/6b1ac31aedaf3a7db50c9544_6b1ac317ac2dea16374a45c3_electric-vehicles-outselling-gas-europe-featured.jpeg"
-   ],
-   "made": 1797015523.1724944
-  }
- ],
- "slot": 23,
+ "queue": [],
+ "slot": 24,
  "skipped": [
   "news.google.com/rss/articles/cbmiaefvx3lxte0zbxk0bll6tepqlv8wwu5rltg5qvc1adhwwjj5y1fvtfjgmjhenul5evnmy0fdq2dhwmpteut2zw8xswpqsju0amtpnjribuhqdvzhr1dlaupsc0rqcfyybnnfck1evxo3",
   "newatlas.com/consumer-tech/review-thermal-master-p3-lite"
  ],
- "last_post": 1797017401.0441024
+ "last_post": 1797019200.819857
 }
