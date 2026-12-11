@@ -642,7 +642,8 @@ def trim_borders(im):
     box = None
     for c in corners:
         bg = Image.new("RGB", small.size, c)
-        diff = ImageChops.difference(small, bg).convert("L").point(lambda v: 255 if v > 24 else 0)
+        r, g, b_ = ImageChops.difference(small, bg).split()
+        diff = ImageChops.lighter(ImageChops.lighter(r, g), b_).point(lambda v: 255 if v > 12 else 0)
         b = diff.getbbox()
         if b and (box is None or (b[2] - b[0]) * (b[3] - b[1]) < (box[2] - box[0]) * (box[3] - box[1])):
             box = b
@@ -653,7 +654,9 @@ def trim_borders(im):
     if bw * bh > 0.92 * sw * sh or bw < 0.35 * sw or bh < 0.35 * sh:
         return im
     k = im.width / sw
-    cut = (int(box[0] * k), int(box[1] * k), int(box[2] * k), int(box[3] * k))
+    pad = 2  # чуть заходим внутрь, чтобы не осталось тонкой линии рамки
+    cut = (int((box[0] + pad) * k), int((box[1] + pad) * k),
+           int((box[2] - pad) * k), int((box[3] - pad) * k))
     log(f"Срезал поля: было {im.size}, стало {(cut[2] - cut[0], cut[3] - cut[1])}")
     return im.crop(cut)
 
