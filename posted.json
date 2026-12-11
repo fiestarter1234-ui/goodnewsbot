@@ -9,7 +9,8 @@
   "sciencedaily.com/releases/2026/12/261209235634.htm",
   "esa.int/articles/about-us/directorates/science/bepicolombo/arrival-bepicolombo-becomes-first-two-spacecraft-mission-at-mercury",
   "news.google.com/rss/articles/cbmimwjbvv95cuxnx0u4uepwsvpvdu12vgxxx3vqtvrtse8xt19vevhhdmvfvmvzdktiodg2snnzotnrzvdbsthark1lukv2wexytdnwqujdvtvly3nvwklxbmvpqm5vbexwrgvknkrsuvezmlhwz3y4y0pfu3f4z2v0avratvy1xzfkanfxa2qxmwjgrnpfqzlzrs03czdzrwhwalhvefznqvdsytfhtetddkdyrmnqqut4ou1hrwvwywj2nexiumhxrhdgv1j3nmrhegvtavdalwvyqznyzfbtqw9jdhzfa0xwngpux3lqtgrmdvvosfvsa1ljbzfpv1bpofixn3dsduptoxvdmzbmrgdkm21nwernyvjrwhhmsuxycjjn0gggakfvx3lxtfbdd0xtehlmrf9hotnxt1jcexljdmnyn3rkmweydjk2sgxwx1duaknsrujyml94zgs4vxljykk3s3vhrtlmwuhpcuyymfoxaxf3v21kujrarmpieduzbzjmv1dqovdiu09od19lteu5yutktmphy1huchryyll5ltrfn3f6rfhfskd2rwt1wejjevytcdnstlo2dkxryzrwa1qtcm80qm53nw43x2q1zkxrrvnlrffjny1rsm5jtnbvtlnpsgtbmji3agpqruzocvbvwek4u0z3wxfiz0lhxzbjre81zxzlve0zvml0x3dzugxnc2zlcuxqnwhxunrrlxkxdfn4zm1ymutimlfgcexmyvdeourwqk9vwjriu0z4vg",
-  "esa.int/articles/about-us/directorates/technology-engineering-and-quality/deep-space-first-hera-asteroid-mission-learns-to-fly-itself"
+  "esa.int/articles/about-us/directorates/technology-engineering-and-quality/deep-space-first-hera-asteroid-mission-learns-to-fly-itself",
+  "nplus1.ru/news/2026/12/10/wisdom-2026"
  ],
  "countries": [
   "Таиланд",
@@ -21,18 +22,9 @@
   "Мир",
   "Мир",
   "Коста-Рика",
-  "Германия"
+  "Германия",
+  "США"
  ],
- "queue": [
-  {
-   "link": "https://nplus1.ru/news/2026/12/10/wisdom-2026",
-   "text": "📍 США\n🌊 <b>Старейшая в мире птица альбатрос Уиздом вернулась домой и нашла новую пару</b>\n\nЗнаменитая самка темноспинного альбатроса по имени Уиздом благополучно прилетела на родной атолл Мидуэй. В свои почтенные 75 лет старейшая из известных диких птиц планеты полна энергии и начала брачные ухаживания с новым партнером. За свою долгую жизнь она вырастила более тридцати птенцов и продолжает восхищать ученых завидным долголетием.\n\n<a href=\"https://nplus1.ru/news/2026/12/10/wisdom-2026\">Источник: N+1</a>",
-   "country": "США",
-   "images": [
-    "https://minio.nplus1.ru/app-images/media-revisions/1163660/d394e7c1-a880-4109-aab2-459c91d9bf9c/6b1a97ef620b9_cover-share.png"
-   ],
-   "made": 1796963967.529147
-  }
- ],
- "slot": 7
+ "queue": [],
+ "slot": 8
 }
