@@ -14,6 +14,10 @@ on:
         description: "Пробный запуск: только показать новости в логе, в канал не публиковать"
         type: boolean
         default: false
+      test_image_url:
+        description: "Для проверки: адрес статьи, для которой показать картинку (ничего не публикует)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -44,10 +48,16 @@ jobs:
           POSTS_PER_RUN: ${{ vars.POSTS_PER_RUN || '1' }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
-        run: python bot.py
+          TEST_IMAGE_URL: ${{ inputs.test_image_url }}
+        run: |
+          if [ -n "$TEST_IMAGE_URL" ]; then
+            python bot.py --test-image "$TEST_IMAGE_URL"
+          else
+            python bot.py
+          fi
 
       - name: Запомнить, что уже опубликовано
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && !inputs.test_image_url }}
         run: |
           if git diff --quiet posted.json; then
             echo "Нового нет, сохранять нечего."

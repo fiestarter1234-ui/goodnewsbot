@@ -244,7 +244,8 @@ def save_state(state):
 
 
 def pick_candidates(items, state):
-    seen = set(state.get("posted", [])) | {norm_link(q["link"]) for q in state.get("queue", [])}
+    seen = (set(state.get("posted", [])) | set(state.get("skipped", []))
+            | {norm_link(q["link"]) for q in state.get("queue", [])})
     seen_titles = set()
     now = datetime.now(timezone.utc)
     fresh = []
@@ -319,11 +320,15 @@ PROMPT = """Ты редактор Telegram-канала с хорошими но
 - text: 2-4 предложения простым, живым и тёплым языком: что случилось
   и почему это хорошо; для науки объясни открытие так, чтобы понял
   человек без специального образования;
-- emoji: одно подходящее эмодзи.
+- emoji: одно подходящее эмодзи;
+- important: true, если это по-настоящему важная новость (крупное научное
+  открытие, прорыв в медицине, большое событие для страны или мира),
+  и false, если это лёгкая, милая или небольшая история (животные,
+  забавный случай, местная добрая история).
 Пиши только то, что есть в статье, ничего не выдумывай.
 
 Ответь строго JSON вида:
-{{"posts": [{{"index": <номер статьи>, "topic": "...", "country": "...", "emoji": "...", "title": "...", "text": "..."}}]}}
+{{"posts": [{{"index": <номер статьи>, "topic": "...", "country": "...", "emoji": "...", "important": true, "title": "...", "text": "..."}}]}}
 
 Статьи:
 {articles}
@@ -400,14 +405,14 @@ def format_ai_post(item, p):
     return (
         f"{head}{emoji} <b>{html.escape(p['title'].strip())}</b>\n\n"
         f"{html.escape(p['text'].strip())}\n\n"
-        f'<a href="{html.escape(item["link"], quote=True)}">Источник: {html.escape(item["source"])}</a>'
+        f'<a href="{html.escape(item.get("page") or item["link"], quote=True)}">Источник: {html.escape(item["source"])}</a>'
     )
 
 
 def format_plain_post(item):
     return (
         f"🌍 <b>{html.escape(item['title'])}</b>\n\n"
-        f'<a href="{html.escape(item["link"], quote=True)}">Читать: {html.escape(item["source"])}</a>'
+        f'<a href="{html.escape(item.get("page") or item["link"], quote=True)}">Читать: {html.escape(item["source"])}</a>'
     )
 
 
@@ -430,14 +435,53 @@ def image_key(url):
     return name
 
 
+def resolve_google_news(url):
+    """Ссылка Google News ведёт на переходник. Узнаём настоящий адрес статьи,
+    чтобы взять с неё картинку и дать в посте прямую ссылку."""
+    if urllib.parse.urlparse(url).netloc != "news.google.com":
+        return url
+    art_id = urllib.parse.urlparse(url).path.rstrip("/").split("/")[-1]
+    try:
+        page = http_get(f"https://news.google.com/rss/articles/{art_id}", timeout=20).decode("utf-8", "replace")
+        sig = re.search(r'data-n-a-sg="([^"]+)"', page)
+        ts = re.search(r'data-n-a-ts="([^"]+)"', page)
+        if not (sig and ts):
+            log("Google News: не нашёл подпись для расшифровки ссылки.")
+            return url
+        inner = ["garturlreq",
+                 [["X", "X", ["X", "X"], None, None, 1, 1, "US:en", None, 1, None, None, None,
+                   None, None, 0, 1], "X", "X", 1, [1, 1, 1], 1, 1, None, 0, 0, None, 0],
+                 art_id, int(ts.group(1)), sig.group(1)]
+        req_data = [[["Fbv4je", json.dumps(inner), None, "generic"]]]
+        body = "f.req=" + urllib.parse.quote(json.dumps(req_data))
+        req = urllib.request.Request(
+            "https://news.google.com/_/DotsSplashUi/data/batchexecute",
+            data=body.encode(),
+            headers={"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+                     "User-Agent": USER_AGENT},
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            text = resp.read().decode("utf-8", "replace")
+        parsed = json.loads(text.split("\n\n")[1])
+        real = json.loads(parsed[0][2])[1]
+        if real.startswith("http"):
+            log(f"Google News: настоящая ссылка {real}")
+            return real
+    except Exception as e:
+        log(f"Google News: не смог узнать настоящую ссылку: {e}")
+    return url
+
+
 def page_images(link):
-    """og:image и twitter:image со страницы статьи."""
+    """Картинки со страницы статьи: og:image, twitter:image,
+    а если их нет, то крупные картинки из самой статьи."""
     if urllib.parse.urlparse(link).netloc == "news.google.com":
-        return []  # ссылки Google News ведут на переходник без картинок
+        log("Картинку не ищу: ссылка Google News не расшифровалась.")
+        return []
     try:
         raw = http_get(link, timeout=20)[:3_000_000].decode("utf-8", errors="replace")
     except Exception as e:
-        log(f"Не открыл страницу для картинки: {e}")
+        log(f"Сайт не отдал страницу для картинки: {e}")
         return []
     found = []
     for m in re.finditer(r"<meta[^>]+>", raw, re.I):
@@ -445,10 +489,34 @@ def page_images(link):
         if re.search(r'(property|name)=["\'](og:image(:secure_url)?|twitter:image(:src)?)["\']', tag, re.I):
             c = re.search(r'content=["\']([^"\']+)', tag, re.I)
             if c:
-                found.append(html.unescape(c.group(1)))
+                found.append(urllib.parse.urljoin(link, html.unescape(c.group(1))))
+    # Запасной путь: картинки из текста статьи (в том числе ленивая загрузка).
+    body = raw
+    art = re.search(r"<article.*?</article>", raw, re.S | re.I)
+    if art:
+        body = art.group(0)
+    extra = []
+    for tag in re.findall(r"<img[^>]+>", body, re.I):
+        srcset = re.search(r'(?:data-)?srcset=["\']([^"\']+)', tag, re.I)
+        if srcset:
+            best, best_w = None, 0
+            for part in srcset.group(1).split(","):
+                bits = part.strip().split()
+                if not bits:
+                    continue
+                w = int(re.sub(r"\D", "", bits[1]) or 0) if len(bits) > 1 and bits[1].endswith("w") else 1
+                if w >= best_w:
+                    best, best_w = bits[0], w
+            if best:
+                extra.append(best)
+                continue
+        src = re.search(r'(?:data-src|data-lazy-src|data-original|src)=["\']([^"\']+)', tag, re.I)
+        if src and not src.group(1).startswith("data:"):
+            extra.append(src.group(1))
+    for u in extra[:6]:
+        found.append(urllib.parse.urljoin(link, html.unescape(u)))
     if not found:
-        log(f"На странице нет og:image ({len(raw) // 1024} КБ, "
-            f"упоминаний og:image: {raw.count('og:image')}, заголовок: {strip_tags((re.search(r'<title>(.*?)</title>', raw, re.S) or [None, ''])[1])[:60]})")
+        log("На странице статьи не нашлось ни одной картинки.")
     return found
 
 
@@ -467,9 +535,9 @@ def size_variants(url):
     return out
 
 
-def pick_images(item, limit=8):
+def pick_images(item, limit=10):
     result, keys = [], set()
-    for url in page_images(item["link"]) + item.get("images", [])[:3]:
+    for url in page_images(item.get("page") or item["link"]) + item.get("images", [])[:3]:
         url = url.strip()
         if url.startswith("//"):
             url = "https:" + url
@@ -621,6 +689,10 @@ def get_files(images, link):
         if len(order) >= 3 and all(groups[k][0] >= TARGET_WIDTH for k in order):
             break
     if not order:
+        if images:
+            log("Ни одна картинка не скачалась, пост уйдёт текстом.")
+        else:
+            log("Картинок не нашлось, пост уйдёт текстом.")
         return []
     main = order[0]
     if groups[main][0] < MIN_GOOD_WIDTH:
@@ -640,11 +712,10 @@ def get_files(images, link):
     return files
 
 
-def send_telegram(text, images=None, link=None):
+def send_telegram(text, files):
     chat_id = os.environ["TELEGRAM_CHANNEL_ID"].strip()
     base = {"chat_id": chat_id, "disable_notification": "true"}  # без звука
     caption = fit_caption(text)
-    files = get_files(images, link)
 
     if len(files) >= 2:
         media = [{"type": "photo", "media": "attach://p0", "caption": caption, "parse_mode": "HTML"},
@@ -671,34 +742,96 @@ def send_telegram(text, images=None, link=None):
 
 # ---------- Главное ----------
 
-def publish(state, link, text, country, dry_run, images=None):
+def publish(state, post, dry_run):
+    """Публикует пост. Лёгкая новость без картинки пропускается:
+    без фото она неинтересна. Важная новость может выйти и текстом."""
+    link, text, images = post["link"], post["text"], post.get("images") or []
     log("-" * 40 + "\n" + text)
+    log(f"Тема: {post.get('topic') or '?'}, важная: {'да' if post.get('important') else 'нет'}")
     log("Картинки: " + (", ".join(images) if images else "нет"))
-    if dry_run:
-        for f in get_files(images, link):
-            log(f"Картинка готова: {image_size(f[1])}, {len(f[1]) // 1024} КБ")
+    files = get_files(images, post.get("page") or link)
+    for f in files:
+        log(f"Картинка готова: {image_size(f[1])}, {len(f[1]) // 1024} КБ")
+    if not files and not post.get("important"):
+        log("Пропускаю: новость лёгкая, а хорошей картинки к ней нет.")
+        if not dry_run:
+            state["skipped"] = (state.get("skipped", []) + [norm_link(link)])[-STATE_LIMIT:]
         return False
-    send_telegram(text, images, link)
+    if dry_run:
+        log("(пробный запуск: пост ушёл бы в канал)")
+        return False
+    send_telegram(text, files)
     state["slot"] = state.get("slot", 0) + 1
     state.setdefault("posted", []).append(norm_link(link))
-    if country:
-        state["countries"] = (state.get("countries", []) + [country])[-20:]
+    if post.get("country"):
+        state["countries"] = (state.get("countries", []) + [post["country"]])[-20:]
     return True
 
 
-def take_from_queue(state):
+def take_from_queue(state, want_topic=None):
     """Готовые посты, которые Gemini написал заранее в прошлый раз.
     Так один запрос к Gemini даёт сразу несколько постов, и бесплатного
-    лимита хватает даже при публикации каждые полчаса."""
+    лимита хватает даже при публикации каждые полчаса.
+    Сначала берём пост той темы, чья сейчас очередь."""
     now = time.time()
-    posted = set(state.get("posted", []))
+    used = set(state.get("posted", [])) | set(state.get("skipped", []))
     queue = [q for q in state.get("queue", [])
-             if now - q.get("made", 0) < QUEUE_MAX_AGE and norm_link(q["link"]) not in posted]
+             if now - q.get("made", 0) < QUEUE_MAX_AGE and norm_link(q["link"]) not in used]
     state["queue"] = queue
-    return queue.pop(0) if queue else None
+    if not queue:
+        return None
+    for i, q in enumerate(queue):
+        if want_topic and q.get("topic") == want_topic:
+            return queue.pop(i)
+    return queue.pop(0)
+
+
+def make_posts(state, count):
+    """Ищет свежие новости и пишет count постов (через Gemini или без него)."""
+    candidates = pick_candidates(collect_items(), state)
+    log(f"Новых кандидатов: {len(candidates)}")
+    if not candidates:
+        log("Свежих новостей пока нет, попробую в следующий раз.")
+        return []
+    slot = state.get("slot", 0)
+    topics = [TOPIC_CYCLE[(slot + i) % len(TOPIC_CYCLE)] for i in range(count)]
+    log("Темы следующих постов: " + ", ".join(topics))
+    posts = []
+    chosen = ask_gemini(candidates, count, state.get("countries", []), topics)
+    if chosen:
+        for item, p in chosen:
+            item["page"] = resolve_google_news(item["link"])
+            posts.append({"link": item["link"], "page": item["page"],
+                          "text": format_ai_post(item, p), "country": p.get("country", ""),
+                          "topic": p.get("topic", ""), "important": bool(p.get("important")),
+                          "images": pick_images(item), "made": time.time()})
+    else:
+        # Без ИИ берём только с сайтов хороших новостей: там всё уже
+        # отобрано людьми, а Google News без фильтра может дать что угодно.
+        curated = [c for c in candidates
+                   if urllib.parse.urlparse(c["link"]).netloc != "news.google.com"]
+        if not curated:
+            log("Без ИИ нечего публиковать: нет свежих статей с сайтов хороших новостей.")
+        for c in curated[:count]:
+            posts.append({"link": c["link"], "text": format_plain_post(c), "country": "",
+                          "topic": "", "important": False, "images": pick_images(c),
+                          "made": time.time()})
+    return posts
+
+
+def test_image(url):
+    """Проверка картинки для одной статьи: python bot.py --test-image URL"""
+    item = {"link": url, "images": []}
+    item["page"] = resolve_google_news(url)
+    urls = pick_images(item)
+    log("Кандидаты: " + ("\n  ".join([""] + urls) if urls else "нет"))
+    for f in get_files(urls, item["page"]):
+        log(f"Картинка готова: {image_size(f[1])}, {len(f[1]) // 1024} КБ")
 
 
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == "--test-image":
+        return test_image(sys.argv[2])
     dry_run = os.environ.get("DRY_RUN", "").strip() in ("1", "true", "yes")
     n = max(1, int(os.environ.get("POSTS_PER_RUN", "1") or 1))
 
@@ -711,56 +844,26 @@ def main():
 
     state = load_state()
     sent = 0
-
-    # 1. Сначала публикуем то, что уже готово с прошлого раза.
+    rounds = 0
+    max_rounds = 1 if dry_run else 2  # не больше двух запросов к Gemini за запуск
     while sent < n:
-        q = take_from_queue(state)
-        if not q:
+        want = TOPIC_CYCLE[state.get("slot", 0) % len(TOPIC_CYCLE)]
+        q = take_from_queue(state, want)
+        if q:
+            log("Беру пост из запаса.")
+            if publish(state, q, dry_run):
+                sent += 1
+                time.sleep(3)
+            continue
+        if rounds >= max_rounds:
+            if sent < n:
+                log("Подходящей новости с картинкой не нашлось, в этот раз ничего не публикую.")
             break
-        log("Беру готовый пост из запаса.")
-        if publish(state, q["link"], q["text"], q.get("country", ""), dry_run, q.get("images")):
-            sent += 1
-            time.sleep(3)
-        elif dry_run:
+        rounds += 1
+        fresh = make_posts(state, n - sent + AHEAD)
+        if not fresh:
             break
-
-    # 2. Если запаса не хватило, ищем новые новости.
-    if sent < n and not (dry_run and sent):
-        need = n - sent
-        candidates = pick_candidates(collect_items(), state)
-        log(f"Новых кандидатов: {len(candidates)}")
-        if not candidates:
-            log("Свежих новостей пока нет, попробую в следующий раз.")
-        else:
-            slot = state.get("slot", 0)
-            topics = [TOPIC_CYCLE[(slot + i) % len(TOPIC_CYCLE)] for i in range(need + AHEAD)]
-            log("Темы следующих постов: " + ", ".join(topics))
-            chosen = ask_gemini(candidates, need + AHEAD, state.get("countries", []), topics)
-            if chosen:
-                posts = [(item["link"], format_ai_post(item, p), p.get("country", ""),
-                          pick_images(item)) for item, p in chosen]
-                now_posts, extra = posts[:need], posts[need:]
-                if not dry_run:
-                    state["queue"] = state.get("queue", []) + [
-                        {"link": l, "text": t, "country": c, "images": im, "made": time.time()}
-                        for l, t, c, im in extra
-                    ]
-                else:
-                    for l, t, c, im in extra:
-                        log("(в запас)")
-                        publish(state, l, t, c, True, im)
-            else:
-                # Без ИИ берём только с сайтов хороших новостей: там всё уже
-                # отобрано людьми, а Google News без фильтра может дать что угодно.
-                curated = [c for c in candidates
-                           if urllib.parse.urlparse(c["link"]).netloc != "news.google.com"]
-                if not curated:
-                    log("Без ИИ нечего публиковать: нет свежих статей с сайтов хороших новостей.")
-                now_posts = [(c["link"], format_plain_post(c), "", pick_images(c)) for c in curated[:need]]
-            for link, text, country, imgs in now_posts:
-                if publish(state, link, text, country, dry_run, imgs):
-                    sent += 1
-                    time.sleep(3)
+        state["queue"] = state.get("queue", []) + fresh
 
     if not dry_run:
         save_state(state)
