@@ -418,7 +418,7 @@ def format_plain_post(item):
 
 # ---------- Картинки ----------
 
-BAD_IMAGE = re.compile(r"logo|icon|avatar|sprite|placeholder|default|blank|pixel|\.svg|\.gif", re.I)
+BAD_IMAGE = re.compile(r"newsletter|signup|leaderboard|banner|logo|icon|avatar|sprite|placeholder|default|blank|pixel|\.svg|\.gif", re.I)
 
 
 def image_key(url):
