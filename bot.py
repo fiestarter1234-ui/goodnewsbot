@@ -154,7 +154,8 @@ def parse_feed(data, source_name):
             elif tag == "enclosure" and url and ch.attrib.get("type", "").startswith("image"):
                 images.append(url)
             elif tag in ("description", "encoded", "content", "summary") and ch.text:
-                images += re.findall(r'<img[^>]+src=["\'](https?://[^"\']+)', ch.text)
+                images += [html.unescape(u) for u in
+                           re.findall(r'<img[^>]+src=["\'](https?://[^"\']+)', ch.text)]
         if title and link.startswith("http"):
             items.append({
                 "title": title,
@@ -447,9 +448,9 @@ def page_images(link):
     return found
 
 
-def pick_images(item, limit=2):
+def pick_images(item, limit=3):
     result, keys = [], set()
-    for url in page_images(item["link"]) + item.get("images", []):
+    for url in page_images(item["link"]) + item.get("images", [])[:3]:
         url = url.strip()
         if url.startswith("//"):
             url = "https:" + url
@@ -528,11 +529,30 @@ def fit_caption(text, limit=1000):
     return body.rstrip(" ,.;:") + "…\n\n" + tail
 
 
+def get_files(images, link):
+    """Скачивает до 2 картинок. Вторая нужна только крупная: мелкие картинки
+    на странице обычно от соседних статей, а не от этой новости."""
+    files = []
+    for u in images or []:
+        if len(files) >= 2:
+            break
+        if files and re.search(r"[?&](w|width)=([1-4]\d\d)\b", u):
+            continue
+        f = download_image(u, link)
+        if not f:
+            continue
+        if files and len(f[1]) < 60_000:
+            log(f"Вторая картинка слишком мелкая, не беру: {u}")
+            continue
+        files.append(f)
+    return files
+
+
 def send_telegram(text, images=None, link=None):
     chat_id = os.environ["TELEGRAM_CHANNEL_ID"].strip()
     base = {"chat_id": chat_id, "disable_notification": "true"}  # без звука
     caption = fit_caption(text)
-    files = [f for f in (download_image(u, link) for u in (images or [])[:2]) if f]
+    files = get_files(images, link)
 
     if len(files) >= 2:
         media = [{"type": "photo", "media": "attach://p0", "caption": caption, "parse_mode": "HTML"},
@@ -563,10 +583,8 @@ def publish(state, link, text, country, dry_run, images=None):
     log("-" * 40 + "\n" + text)
     log("Картинки: " + (", ".join(images) if images else "нет"))
     if dry_run:
-        for u in (images or [])[:2]:
-            f = download_image(u, link)
-            if f:
-                log(f"Картинка скачалась: {f[0]}, {len(f[1]) // 1024} КБ")
+        for f in get_files(images, link):
+            log(f"Картинка скачалась: {f[0]}, {len(f[1]) // 1024} КБ")
         return False
     send_telegram(text, images, link)
     state["slot"] = state.get("slot", 0) + 1
