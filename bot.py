@@ -19,6 +19,7 @@
 
 import email.utils
 import html
+import io
 import json
 import os
 import re
@@ -451,7 +452,22 @@ def page_images(link):
     return found
 
 
-def pick_images(item, limit=3):
+def size_variants(url):
+    """Если в адресе явно задан маленький размер (?w=300, -300x200.jpg,
+    __social_share), пробуем и вариант покрупнее."""
+    out = []
+    p = urllib.parse.urlparse(url)
+    if p.query and re.search(r"(^|&)(w|width|h|height|resize|fit|size)=", p.query):
+        out.append(p._replace(query="").geturl())
+    big = re.sub(r"-\d{2,4}x\d{2,4}(\.(jpe?g|png|webp))$", r"\1", url)
+    if big != url:
+        out.append(big)
+    if "__social_share/" in url:
+        out.append(url.replace("__social_share/", "__fit_large/"))
+    return out
+
+
+def pick_images(item, limit=8):
     result, keys = [], set()
     for url in page_images(item["link"]) + item.get("images", [])[:3]:
         url = url.strip()
@@ -464,9 +480,10 @@ def pick_images(item, limit=3):
             continue
         keys.add(key)
         result.append(url)
+        result += [v for v in size_variants(url) if v not in result]
         if len(result) >= limit:
             break
-    return result
+    return result[:limit]
 
 
 # ---------- Telegram ----------
@@ -532,22 +549,94 @@ def fit_caption(text, limit=1000):
     return body.rstrip(" ,.;:") + "…\n\n" + tail
 
 
+TARGET_WIDTH = 1280   # под ширину ленты Telegram
+MIN_GOOD_WIDTH = 600
+
+
+def image_size(data):
+    try:
+        from PIL import Image
+        with Image.open(io.BytesIO(data)) as im:
+            return im.size
+    except Exception:
+        return (0, 0)
+
+
+def fit_for_telegram(data):
+    """Подгоняет картинку под ширину ленты: маленькую увеличивает до 1280 px,
+    вертикальную кладёт на горизонтальный холст 16:9 с размытым фоном
+    из той же картинки. Ничего не обрезает."""
+    try:
+        from PIL import Image, ImageFilter, ImageEnhance
+    except ImportError:
+        return None
+    try:
+        im = Image.open(io.BytesIO(data))
+        im = im.convert("RGB")
+        w, h = im.size
+        if w / h < 1.0:  # вертикальная: на холст 16:9
+            cw, ch = TARGET_WIDTH, TARGET_WIDTH * 9 // 16
+            scale = max(cw / w, ch / h)
+            bg = im.resize((int(w * scale) + 1, int(h * scale) + 1), Image.LANCZOS)
+            left, top = (bg.width - cw) // 2, (bg.height - ch) // 2
+            bg = bg.crop((left, top, left + cw, top + ch)).filter(ImageFilter.GaussianBlur(28))
+            bg = ImageEnhance.Brightness(bg).enhance(0.75)
+            fscale = min(ch / h, cw / w)
+            fg = im.resize((max(1, int(w * fscale)), max(1, int(h * fscale))), Image.LANCZOS)
+            bg.paste(fg, ((cw - fg.width) // 2, (ch - fg.height) // 2))
+            im = bg
+        elif w < TARGET_WIDTH:
+            im = im.resize((TARGET_WIDTH, round(h * TARGET_WIDTH / w)), Image.LANCZOS)
+        elif w > 2560:
+            im = im.resize((2560, round(h * 2560 / w)), Image.LANCZOS)
+        out = io.BytesIO()
+        im.save(out, "JPEG", quality=90)
+        return ("image.jpg", out.getvalue())
+    except Exception as e:
+        log(f"Не смог обработать картинку: {e}")
+        return None
+
+
 def get_files(images, link):
-    """Скачивает до 2 картинок. Вторая нужна только крупная: мелкие картинки
-    на странице обычно от соседних статей, а не от этой новости."""
-    files = []
+    """Скачивает варианты картинок, для каждой выбирает самый крупный размер,
+    берёт до 2 разных картинок и подгоняет их под ширину ленты.
+    Вторая картинка нужна только крупная: мелкие обычно от соседних статей."""
+    groups = {}   # ключ картинки -> (ширина, файл)
+    order = []
     for u in images or []:
-        if len(files) >= 2:
-            break
-        if files and re.search(r"[?&](w|width)=([1-4]\d\d)\b", u):
-            continue
         f = download_image(u, link)
         if not f:
             continue
-        if files and len(f[1]) < 60_000:
-            log(f"Вторая картинка слишком мелкая, не беру: {u}")
-            continue
-        files.append(f)
+        w, h = image_size(f[1])
+        key = image_key(u)
+        # варианты размера одной картинки считаем одной картинкой
+        for k in list(groups):
+            if k == key or any(image_key(v) == k for v in size_variants(u)):
+                key = k
+                break
+        if key not in groups:
+            order.append(key)
+        if key not in groups or w > groups[key][0]:
+            groups[key] = (w, f)
+        if len(order) >= 3 and all(groups[k][0] >= TARGET_WIDTH for k in order):
+            break
+    if not order:
+        return []
+    main = order[0]
+    if groups[main][0] < MIN_GOOD_WIDTH:
+        bigger = [k for k in order if groups[k][0] >= MIN_GOOD_WIDTH * 1.3]
+        if bigger:
+            main = bigger[0]
+    chosen = [main]
+    for k in order:
+        if k != main and groups[k][0] >= MIN_GOOD_WIDTH and len(groups[k][1][1]) >= 60_000:
+            chosen.append(k)
+            break
+    files = []
+    for k in chosen:
+        w, f = groups[k]
+        log(f"Картинка {w} px шириной")
+        files.append(fit_for_telegram(f[1]) or f)
     return files
 
 
@@ -587,7 +676,7 @@ def publish(state, link, text, country, dry_run, images=None):
     log("Картинки: " + (", ".join(images) if images else "нет"))
     if dry_run:
         for f in get_files(images, link):
-            log(f"Картинка скачалась: {f[0]}, {len(f[1]) // 1024} КБ")
+            log(f"Картинка готова: {image_size(f[1])}, {len(f[1]) // 1024} КБ")
         return False
     send_telegram(text, images, link)
     state["slot"] = state.get("slot", 0) + 1
