@@ -14,7 +14,8 @@
   "goodgoodgood.co/articles/brazil-i-brake-for-animals-campaign",
   "sciencedaily.com/releases/2026/12/261209235641.htm",
   "news.google.com/rss/articles/cbmid0fvx3lxte8tajvhcm82sklqchjim2xlb19rsenfddloudzqr2dry1jometqmk9pnwxezkoyu3u5eugwofpkbwptse9qudzcelg2nwzwykhnawdgz3jcluhplvzsbg9yquvkofe3em9xyuxsmg1scffyumvvohhv0gf3qvvfexfmtzjox09nounutejyuhn1aniwywn3ejhlzk9csflorv9wyzdwte5tddfkvldfx2npumjvzjrbnnluehfhrli5enrqsklpwez3mkt3tfzom2xxbe5ia2pndkdwbfptrzfka1vfcmhrs3jesdqxog94cvu",
-  "sciencedaily.com/releases/2026/12/261209014632.htm"
+  "sciencedaily.com/releases/2026/12/261209014632.htm",
+  "science.nasa.gov/get-involved/citizen-science/1000-nasa-volunteers-have-co-authored-scientific-papers"
  ],
  "countries": [
   "Таиланд",
@@ -31,30 +32,11 @@
   "Бразилия",
   "Мир",
   "Великобритания",
-  "Мир"
+  "Мир",
+  "США"
  ],
- "queue": [
-  {
-   "link": "https://science.nasa.gov/get-involved/citizen-science/1000-nasa-volunteers-have-co-authored-scientific-papers/",
-   "page": "https://science.nasa.gov/get-involved/citizen-science/1000-nasa-volunteers-have-co-authored-scientific-papers/",
-   "text": "📍 США\n🤝 <b>Более тысячи волонтёров стали соавторами научных исследований NASA</b>\n\nБолее тысячи увлечённых любителей науки со всего мира официально стали соавторами научных статей благодаря волонтёрским программам NASA. При этом в тридцати публикациях добровольцы выступили ведущими авторами наравне с профессиональными исследователями. Это вдохновляющий пример того, как обычные люди благодаря своей любознательности могут внести реальный вклад в мировую науку.\n\n<a href=\"https://science.nasa.gov/get-involved/citizen-science/1000-nasa-volunteers-have-co-authored-scientific-papers/\">Источник: NASA</a>",
-   "country": "США",
-   "topic": "добрые истории про людей",
-   "important": false,
-   "images": [
-    "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/citizen-science/highlights/2026/NASA_citizen_scientists_collage.jpg?w=1024&h=576&fit=clip",
-    "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/citizen-science/highlights/2026/NASA_citizen_scientists_collage.jpg",
-    "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/esnt/Beyond%20the%20Weather%20Forecast.jpg?w=2048&h=2048&fit=clip",
-    "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/esnt/Beyond%20the%20Weather%20Forecast.jpg",
-    "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/chandra/2026/doubleagn_illus_labeled.jpg?w=2048&h=2048&fit=clip",
-    "https://assets.science.nasa.gov/dynamicimage/assets/science/missions/chandra/2026/doubleagn_illus_labeled.jpg",
-    "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/svs/a010000/a015000/a015098/EXCITE_Goddard_June11_SW_001.jpg?w=2048&h=2048&fit=clip",
-    "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/svs/a010000/a015000/a015098/EXCITE_Goddard_June11_SW_001.jpg"
-   ],
-   "made": 1796979516.99726
-  }
- ],
- "slot": 12,
+ "queue": [],
+ "slot": 13,
  "skipped": [
   "news.google.com/rss/articles/cbmiaefvx3lxte0zbxk0bll6tepqlv8wwu5rltg5qvc1adhwwjj5y1fvtfjgmjhenul5evnmy0fdq2dhwmpteut2zw8xswpqsju0amtpnjribuhqdvzhr1dlaupsc0rqcfyybnnfck1evxo3"
  ]
