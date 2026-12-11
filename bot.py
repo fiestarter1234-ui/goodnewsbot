@@ -39,11 +39,13 @@ MAX_AGE_DAYS = 4          # статьи старше этого не берём
 MAX_CANDIDATES = 60       # сколько кандидатов показываем Gemini
 PER_FEED = 4              # не больше стольких статей с одной ленты, чтобы было разнообразие
 STATE_LIMIT = 1000        # сколько ссылок помним, чтобы не повторяться
+AHEAD = 2                 # сколько постов Gemini пишет про запас на следующие запуски
+QUEUE_MAX_AGE = 6 * 3600  # запасной пост старше 6 часов выбрасываем
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 GoodNewsBot/1.0"
 )
-DEFAULT_MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]
+DEFAULT_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.0-flash"]
 
 
 def log(*args):
@@ -210,7 +212,7 @@ def save_state(state):
 
 
 def pick_candidates(items, state):
-    seen = set(state.get("posted", []))
+    seen = set(state.get("posted", [])) | {norm_link(q["link"]) for q in state.get("queue", [])}
     seen_titles = set()
     now = datetime.now(timezone.utc)
     fresh = []
@@ -386,6 +388,29 @@ def send_telegram(text):
 
 # ---------- Главное ----------
 
+def publish(state, link, text, country, dry_run):
+    log("-" * 40 + "\n" + text)
+    if dry_run:
+        return False
+    send_telegram(text)
+    state.setdefault("posted", []).append(norm_link(link))
+    if country:
+        state["countries"] = (state.get("countries", []) + [country])[-20:]
+    return True
+
+
+def take_from_queue(state):
+    """Готовые посты, которые Gemini написал заранее в прошлый раз.
+    Так один запрос к Gemini даёт сразу несколько постов, и бесплатного
+    лимита хватает даже при публикации каждые полчаса."""
+    now = time.time()
+    posted = set(state.get("posted", []))
+    queue = [q for q in state.get("queue", [])
+             if now - q.get("made", 0) < QUEUE_MAX_AGE and norm_link(q["link"]) not in posted]
+    state["queue"] = queue
+    return queue.pop(0) if queue else None
+
+
 def main():
     dry_run = os.environ.get("DRY_RUN", "").strip() in ("1", "true", "yes")
     n = max(1, int(os.environ.get("POSTS_PER_RUN", "1") or 1))
@@ -398,38 +423,55 @@ def main():
             sys.exit(1)
 
     state = load_state()
-    candidates = pick_candidates(collect_items(), state)
-    log(f"Новых кандидатов: {len(candidates)}")
-    if not candidates:
-        log("Свежих новостей пока нет, попробую в следующий раз.")
-        return
-
-    chosen = ask_gemini(candidates, n, state.get("countries", []))
-    if chosen:
-        posts = [(item, format_ai_post(item, p), p.get("country", "")) for item, p in chosen]
-    else:
-        # Без ИИ берём только с сайтов хороших новостей: там всё уже
-        # отобрано людьми, а Google News без фильтра может дать что угодно.
-        curated = [c for c in candidates
-                   if urllib.parse.urlparse(c["link"]).netloc != "news.google.com"]
-        if not curated:
-            log("Без ИИ нечего публиковать: нет свежих статей с сайтов хороших новостей.")
-            return
-        posts = [(item, format_plain_post(item), "") for item in curated[:n]]
-
     sent = 0
-    for item, text, country in posts:
-        log("-" * 40 + "\n" + text)
-        if dry_run:
-            continue
-        send_telegram(text)
-        state.setdefault("posted", []).append(norm_link(item["link"]))
-        if country:
-            state["countries"] = (state.get("countries", []) + [country])[-20:]
-        sent += 1
-        time.sleep(3)
 
-    if sent:
+    # 1. Сначала публикуем то, что уже готово с прошлого раза.
+    while sent < n:
+        q = take_from_queue(state)
+        if not q:
+            break
+        log("Беру готовый пост из запаса.")
+        if publish(state, q["link"], q["text"], q.get("country", ""), dry_run):
+            sent += 1
+            time.sleep(3)
+        elif dry_run:
+            break
+
+    # 2. Если запаса не хватило, ищем новые новости.
+    if sent < n and not (dry_run and sent):
+        need = n - sent
+        candidates = pick_candidates(collect_items(), state)
+        log(f"Новых кандидатов: {len(candidates)}")
+        if not candidates:
+            log("Свежих новостей пока нет, попробую в следующий раз.")
+        else:
+            chosen = ask_gemini(candidates, need + AHEAD, state.get("countries", []))
+            if chosen:
+                posts = [(item["link"], format_ai_post(item, p), p.get("country", ""))
+                         for item, p in chosen]
+                now_posts, extra = posts[:need], posts[need:]
+                if not dry_run:
+                    state["queue"] = state.get("queue", []) + [
+                        {"link": l, "text": t, "country": c, "made": time.time()}
+                        for l, t, c in extra
+                    ]
+                else:
+                    for l, t, c in extra:
+                        log("(в запас)\n" + t)
+            else:
+                # Без ИИ берём только с сайтов хороших новостей: там всё уже
+                # отобрано людьми, а Google News без фильтра может дать что угодно.
+                curated = [c for c in candidates
+                           if urllib.parse.urlparse(c["link"]).netloc != "news.google.com"]
+                if not curated:
+                    log("Без ИИ нечего публиковать: нет свежих статей с сайтов хороших новостей.")
+                now_posts = [(c["link"], format_plain_post(c), "") for c in curated[:need]]
+            for link, text, country in now_posts:
+                if publish(state, link, text, country, dry_run):
+                    sent += 1
+                    time.sleep(3)
+
+    if not dry_run:
         save_state(state)
     log(f"Готово. Опубликовано: {sent}" + (" (пробный запуск)" if dry_run else ""))
 
