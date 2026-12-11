@@ -434,7 +434,7 @@ def page_images(link):
     if urllib.parse.urlparse(link).netloc == "news.google.com":
         return []  # ссылки Google News ведут на переходник без картинок
     try:
-        raw = http_get(link, timeout=20)[:400000].decode("utf-8", errors="replace")
+        raw = http_get(link, timeout=20)[:3_000_000].decode("utf-8", errors="replace")
     except Exception as e:
         log(f"Не открыл страницу для картинки: {e}")
         return []
@@ -445,6 +445,9 @@ def page_images(link):
             c = re.search(r'content=["\']([^"\']+)', tag, re.I)
             if c:
                 found.append(html.unescape(c.group(1)))
+    if not found:
+        log(f"На странице нет og:image ({len(raw) // 1024} КБ, "
+            f"упоминаний og:image: {raw.count('og:image')}, заголовок: {strip_tags((re.search(r'<title>(.*?)</title>', raw, re.S) or [None, ''])[1])[:60]})")
     return found
 
 
