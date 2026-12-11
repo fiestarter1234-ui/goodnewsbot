@@ -36,11 +36,22 @@ STATE_FILE = os.path.join(ROOT, "posted.json")
 TRUSTED_FILE = os.path.join(ROOT, "trusted_sources.txt")
 
 MAX_AGE_DAYS = 4          # статьи старше этого не берём
-MAX_CANDIDATES = 60       # сколько кандидатов показываем Gemini
+MAX_CANDIDATES = 80       # сколько кандидатов показываем Gemini
 PER_FEED = 4              # не больше стольких статей с одной ленты, чтобы было разнообразие
 STATE_LIMIT = 1000        # сколько ссылок помним, чтобы не повторяться
 AHEAD = 2                 # сколько постов Gemini пишет про запас на следующие запуски
 QUEUE_MAX_AGE = 6 * 3600  # запасной пост старше 6 часов выбрасываем
+
+# Темы идут по кругу: каждый второй пост про науку, между ними
+# животные и природа, медицина, добрые поступки людей.
+TOPIC_CYCLE = [
+    "наука",
+    "животные и природа",
+    "наука",
+    "медицина и здоровье",
+    "наука",
+    "добрые поступки людей",
+]
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
     "(KHTML, like Gecko) Chrome/124.0 Safari/537.36 GoodNewsBot/1.0"
@@ -247,10 +258,18 @@ PROMPT = """Ты редактор Telegram-канала с хорошими но
 в жизни и так хватает, поэтому здесь только светлые и тёплые истории.
 Аудитория русскоязычная. Ниже список свежих статей на разных языках.
 
-Выбери {n} самых интересных и по-настоящему радостных новостей.
-Подходят: добрые поступки людей, спасённые и найденные животные,
-открытия в науке и медицине, изобретения, природа и экология,
-рекорды и победы обычных людей, необычные и удивительные истории.
+Главная тема канала: наука. Открытия учёных, космос, новые технологии
+и изобретения, прорывы в исследованиях, археология, удивительные факты
+о мире. Также подходят: животные и природа, медицина и здоровье,
+добрые поступки людей, рекорды и победы обычных людей.
+
+Нужно {n} постов строго по этим темам и в этом порядке:
+{plan}
+Для каждого поста выбери самую интересную и радостную новость на эту тему.
+Если на какую-то тему подходящей новости нет, возьми науку.
+Никогда не ставь два поста про животных подряд.
+Научные новости бери в первую очередь из научных изданий
+(ScienceDaily, Phys.org, NASA, ESA, New Atlas, Science News, N+1 и т.п.).
 
 Строго НЕ подходят:
 - хорошее на фоне беды: выжившие в катастрофах, войне, терактах,
@@ -272,16 +291,18 @@ PROMPT = """Ты редактор Telegram-канала с хорошими но
 и частей света, а не только из США и Великобритании.
 {recent}
 Для каждой выбранной новости напиши пост на русском:
+- topic: тема из списка выше, которой соответствует пост;
 - country: страна, где это произошло, по-русски (например "Япония");
   если это весь мир или непонятно, напиши "Мир";
 - title: короткий цепкий заголовок, до 90 символов, без кавычек и эмодзи;
 - text: 2-4 предложения простым, живым и тёплым языком: что случилось
-  и почему это хорошо;
+  и почему это хорошо; для науки объясни открытие так, чтобы понял
+  человек без специального образования;
 - emoji: одно подходящее эмодзи.
 Пиши только то, что есть в статье, ничего не выдумывай.
 
 Ответь строго JSON вида:
-{{"posts": [{{"index": <номер статьи>, "country": "...", "emoji": "...", "title": "...", "text": "..."}}]}}
+{{"posts": [{{"index": <номер статьи>, "topic": "...", "country": "...", "emoji": "...", "title": "...", "text": "..."}}]}}
 
 Статьи:
 {articles}
@@ -307,7 +328,7 @@ def gemini_request(model, key, prompt):
     return json.loads(text)
 
 
-def ask_gemini(candidates, n, recent_countries):
+def ask_gemini(candidates, n, recent_countries, topics=None):
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
         log("Ключа GEMINI_API_KEY нет, публикую без ИИ.")
@@ -320,7 +341,9 @@ def ask_gemini(candidates, n, recent_countries):
     if recent_countries:
         recent = ("В последних постах уже были: " + ", ".join(recent_countries[-6:])
                   + ". Если есть хорошие варианты, возьми другую страну.\n")
-    prompt = PROMPT.format(n=n, articles=articles, recent=recent)
+    topics = topics or ["наука"] * n
+    plan = "\n".join(f"  пост {i + 1}: {t}" for i, t in enumerate(topics[:n]))
+    prompt = PROMPT.format(n=n, articles=articles, recent=recent, plan=plan)
     models = [os.environ["GEMINI_MODEL"]] if os.environ.get("GEMINI_MODEL") else DEFAULT_MODELS
     for model in models:
         for attempt in range(2):
@@ -393,6 +416,7 @@ def publish(state, link, text, country, dry_run):
     if dry_run:
         return False
     send_telegram(text)
+    state["slot"] = state.get("slot", 0) + 1
     state.setdefault("posted", []).append(norm_link(link))
     if country:
         state["countries"] = (state.get("countries", []) + [country])[-20:]
@@ -445,7 +469,10 @@ def main():
         if not candidates:
             log("Свежих новостей пока нет, попробую в следующий раз.")
         else:
-            chosen = ask_gemini(candidates, need + AHEAD, state.get("countries", []))
+            slot = state.get("slot", 0)
+            topics = [TOPIC_CYCLE[(slot + i) % len(TOPIC_CYCLE)] for i in range(need + AHEAD)]
+            log("Темы следующих постов: " + ", ".join(topics))
+            chosen = ask_gemini(candidates, need + AHEAD, state.get("countries", []), topics)
             if chosen:
                 posts = [(item["link"], format_ai_post(item, p), p.get("country", ""))
                          for item, p in chosen]

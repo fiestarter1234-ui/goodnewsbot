@@ -35,6 +35,18 @@ nature.com
 science.org
 phys.org
 sciencedaily.com
+sciencenews.org
+newatlas.com
+livescience.com
+space.com
+nasa.gov
+esa.int
+eurekalert.org
+theconversation.com
+newsweek.com
+nplus1.ru
+naked-science.ru
+popmech.ru
 
 # Россия и Казахстан
 tass.ru
