@@ -23,10 +23,10 @@
   "esa.int/articles/about-us/directorates/science/first-images-from-roman-space-telescope-unveiled",
   "esa.int/articles/about-us/directorates/operations/space-safety/hera/hera-s-asteroids-glimpsed-in-alignment",
   "sciencenews.org/article/glrx2-gene-roller-pigeons-backflips",
-  "phys.org/news/2026-12-mistaken-fungi-loaves-reveal-indigenous.html"
+  "phys.org/news/2026-12-mistaken-fungi-loaves-reveal-indigenous.html",
+  "goodgoodgood.co/articles/mckenna-grace-hunger-games-childrens-hospital"
  ],
  "countries": [
-  "Великобритания",
   "Южная Корея",
   "Мир",
   "Мир",
@@ -45,13 +45,42 @@
   "Мир",
   "Европа",
   "Мир",
-  "Бразилия"
+  "Бразилия",
+  "США"
  ],
- "queue": [],
- "slot": 21,
+ "queue": [
+  {
+   "link": "https://www.livescience.com/health/cancer/a-new-study-shows-how-male-hormones-protect-the-prostate-and-it-may-help-improve-cancer-therapy",
+   "page": "https://www.livescience.com/health/cancer/a-new-study-shows-how-male-hormones-protect-the-prostate-and-it-may-help-improve-cancer-therapy",
+   "text": "📍 Мир\n🔬 <b>Ученые выяснили как гормональная терапия уничтожает раковые клетки</b>\n\nГормональная терапия давно служит основой лечения опухолей простаты, но точный механизм гибели патологических клеток оставался загадкой. Исследователи обнаружили, что терапия запускает особый естественный процесс клеточной гибели — ферроптоз. Понимание этого фундаментального принципа поможет медикам значительно повысить эффективность существующих методов лечения.\n\n<a href=\"https://www.livescience.com/health/cancer/a-new-study-shows-how-male-hormones-protect-the-prostate-and-it-may-help-improve-cancer-therapy\">Источник: https://cdn.mos.cms.futurecdn.net/wrV7sdVdmyubSn8MbHtvvc-320-70.jpg</a>",
+   "country": "Мир",
+   "topic": "медицина и здоровье",
+   "important": true,
+   "images": [
+    "https://cdn.mos.cms.futurecdn.net/BK7xH2GRP2G4Jy9yhs2nQ9-2560-80.jpg",
+    "https://cdn.mos.cms.futurecdn.net/BK7xH2GRP2G4Jy9yhs2nQ9-1200-80.jpg",
+    "https://cdn.mos.cms.futurecdn.net/KsPANypL2gVudBvm6gKJ8e-1920-80.jpg",
+    "https://cdn.mos.cms.futurecdn.net/BK7xH2GRP2G4Jy9yhs2nQ9-1920-80.jpg"
+   ],
+   "made": 1797015523.1208231
+  },
+  {
+   "link": "https://www.goodgoodgood.co/articles/electric-vehicles-outselling-gas-europe",
+   "page": "https://www.goodgoodgood.co/articles/electric-vehicles-outselling-gas-europe",
+   "text": "📍 Европа\n🌱 <b>Электромобили в Европе впервые обогнали по продажам бензиновые машины</b>\n\nЕвропейский союз преодолел знаковый рубеж на пути к зеленому транспорту. За прошедший год европейцы приобрели больше полностью электрических автомобилей, чем моделей с классическими бензиновыми двигателями. Такой переход помогает заметно снизить объем вредных выхлопов и делает воздух в городах чище.\n\n<a href=\"https://www.goodgoodgood.co/articles/electric-vehicles-outselling-gas-europe\">Источник: Good Good Good</a>",
+   "country": "Европа",
+   "topic": "природа и экология",
+   "important": true,
+   "images": [
+    "https://cdn.prod.website-files.com/6ac7f2e22eaacd2873850a17/6b1ac31aedaf3a7db50c9544_6b1ac317ac2dea16374a45c3_electric-vehicles-outselling-gas-europe-featured.jpeg"
+   ],
+   "made": 1797015523.1724944
+  }
+ ],
+ "slot": 22,
  "skipped": [
   "news.google.com/rss/articles/cbmiaefvx3lxte0zbxk0bll6tepqlv8wwu5rltg5qvc1adhwwjj5y1fvtfjgmjhenul5evnmy0fdq2dhwmpteut2zw8xswpqsju0amtpnjribuhqdvzhr1dlaupsc0rqcfyybnnfck1evxo3",
   "newatlas.com/consumer-tech/review-thermal-master-p3-lite"
  ],
- "last_post": 1797013800.340738
+ "last_post": 1797015600.9953232
 }
