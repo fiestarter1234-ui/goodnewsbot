@@ -14,6 +14,10 @@ on:
         description: "Пробный запуск: только показать новости в логе, в канал не публиковать"
         type: boolean
         default: false
+      loop:
+        description: "Запустить расписание сейчас: пост в :00 и :30 до 5,5 часов (если GitHub не запустил сам)"
+        type: boolean
+        default: false
       test_image_url:
         description: "Для проверки: адрес статьи, для которой показать картинку (ничего не публикует)"
         type: string
@@ -23,8 +27,8 @@ permissions:
   contents: write
 
 concurrency:
-  # Расписание и ручные запуски не ждут друг друга.
-  group: good-news-${{ github.event_name }}
+  # Долгие запуски идут по одному, разовые ручные не ждут в очереди.
+  group: good-news-${{ (github.event_name == 'schedule' || inputs.loop) && 'loop' || github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -51,12 +55,13 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
           TEST_IMAGE_URL: ${{ inputs.test_image_url }}
           EVENT: ${{ github.event_name }}
+          LOOP: ${{ inputs.loop }}
         run: |
           git config user.name "good-news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -n "$TEST_IMAGE_URL" ]; then
             python bot.py --test-image "$TEST_IMAGE_URL"
-          elif [ "$EVENT" != "schedule" ]; then
+          elif [ "$EVENT" != "schedule" ] && [ "$LOOP" != "true" ]; then
             python bot.py
             if [ -z "$DRY_RUN" ]; then bash save_state.sh; fi
           else
