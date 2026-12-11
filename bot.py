@@ -409,11 +409,15 @@ BAD_IMAGE = re.compile(r"logo|icon|avatar|sprite|placeholder|default|blank|pixel
 
 def image_key(url):
     """Ключ для сравнения картинок: одна и та же картинка часто лежит
-    в разных размерах (photo-1024x768.jpg и photo.jpg)."""
+    в разных размерах (photo-1024x768.jpg, photo.ab12cd34.webp и photo.jpg)."""
     path = urllib.parse.urlparse(url).path.lower()
-    name = path.rsplit("/", 1)[-1]
-    name = re.sub(r"\.(jpe?g|png|webp)$", "", name)
-    name = re.sub(r"[-_](\d{2,4}x\d{2,4}|scaled|large|medium|small|thumb\w*|\d{3,4}w?)$", "", name)
+    folder, _, name = path.rpartition("/")
+    # Папка с длинным номером (/403033/) обычно хранит одну картинку в разных размерах.
+    if re.search(r"/\d{5,}$", folder):
+        return folder
+    name = re.sub(r"\.(jpe?g|png|webp|avif)$", "", name)
+    name = re.sub(r"\.[0-9a-f]{6,}$", "", name)
+    name = re.sub(r"[-_.](\d{2,4}x\d{2,4}|scaled|large|medium|small|thumb\w*|\d{3,4}w?)$", "", name)
     return name
 
 
