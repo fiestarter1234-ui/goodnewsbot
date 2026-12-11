@@ -65,8 +65,15 @@ def log(*args):
 
 # ---------- RSS ----------
 
-def http_get(url, timeout=25):
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+def http_get(url, timeout=25, referer=None):
+    headers = {
+        "User-Agent": USER_AGENT,
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9,ru;q=0.8",
+    }
+    if referer:
+        headers["Referer"] = referer
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.read()
 
@@ -460,16 +467,53 @@ def pick_images(item, limit=2):
 
 # ---------- Telegram ----------
 
-def tg_call(method, params):
+def tg_call(method, params, files=None):
+    """Запрос к Telegram. files = {"имя": (имя_файла, байты)} отправляются как файлы."""
     token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
     url = f"https://api.telegram.org/bot{token}/{method}"
-    body = urllib.parse.urlencode(params).encode()
+    if files:
+        boundary = "----goodnews" + os.urandom(8).hex()
+        parts = []
+        for k, v in params.items():
+            parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+        for k, (fname, data) in files.items():
+            parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"; filename="{fname}"\r\n'
+                         f"Content-Type: application/octet-stream\r\n\r\n".encode() + data + b"\r\n")
+        parts.append(f"--{boundary}--\r\n".encode())
+        req = urllib.request.Request(url, data=b"".join(parts),
+                                     headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    else:
+        req = urllib.request.Request(url, data=urllib.parse.urlencode(params).encode())
     try:
-        with urllib.request.urlopen(urllib.request.Request(url, data=body), timeout=60) as resp:
+        with urllib.request.urlopen(req, timeout=90) as resp:
             data = json.loads(resp.read())
     except urllib.error.HTTPError as e:
         data = json.loads(e.read() or b"{}")
     return data
+
+
+def download_image(url, referer):
+    """Скачиваем картинку сами: многие сайты не отдают её серверам Telegram,
+    поэтому отправляем Telegram уже готовый файл."""
+    try:
+        data = http_get(url, timeout=30, referer=referer)
+    except Exception as e:
+        log(f"Не скачал картинку {url}: {e}")
+        return None
+    if len(data) < 5000 or len(data) > 9_500_000:
+        log(f"Картинка не подходит по размеру ({len(data)} байт): {url}")
+        return None
+    head = data[:16]
+    if head.startswith(b"\xff\xd8"):
+        ext = "jpg"
+    elif head.startswith(b"\x89PNG"):
+        ext = "png"
+    elif head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        ext = "webp"
+    else:
+        log(f"Это не картинка jpg/png/webp: {url}")
+        return None
+    return (f"image.{ext}", data)
 
 
 def fit_caption(text, limit=1000):
@@ -484,22 +528,23 @@ def fit_caption(text, limit=1000):
     return body.rstrip(" ,.;:") + "…\n\n" + tail
 
 
-def send_telegram(text, images=None):
+def send_telegram(text, images=None, link=None):
     chat_id = os.environ["TELEGRAM_CHANNEL_ID"].strip()
     base = {"chat_id": chat_id, "disable_notification": "true"}  # без звука
-    images = images or []
     caption = fit_caption(text)
+    files = [f for f in (download_image(u, link) for u in (images or [])[:2]) if f]
 
-    if len(images) >= 2:
-        media = [{"type": "photo", "media": images[0], "caption": caption, "parse_mode": "HTML"},
-                 {"type": "photo", "media": images[1]}]
-        data = tg_call("sendMediaGroup", {**base, "media": json.dumps(media)})
+    if len(files) >= 2:
+        media = [{"type": "photo", "media": "attach://p0", "caption": caption, "parse_mode": "HTML"},
+                 {"type": "photo", "media": "attach://p1"}]
+        data = tg_call("sendMediaGroup", {**base, "media": json.dumps(media)},
+                       {"p0": files[0], "p1": files[1]})
         if data.get("ok"):
             log("Отправил альбом из 2 фото.")
             return
         log(f"Альбом не прошёл ({data.get('description')}), пробую одно фото.")
-    for img in images[:2]:
-        data = tg_call("sendPhoto", {**base, "photo": img, "caption": caption, "parse_mode": "HTML"})
+    for f in files:
+        data = tg_call("sendPhoto", {**base, "caption": caption, "parse_mode": "HTML"}, {"photo": f})
         if data.get("ok"):
             log("Отправил с фото.")
             return
@@ -518,8 +563,12 @@ def publish(state, link, text, country, dry_run, images=None):
     log("-" * 40 + "\n" + text)
     log("Картинки: " + (", ".join(images) if images else "нет"))
     if dry_run:
+        for u in (images or [])[:2]:
+            f = download_image(u, link)
+            if f:
+                log(f"Картинка скачалась: {f[0]}, {len(f[1]) // 1024} КБ")
         return False
-    send_telegram(text, images)
+    send_telegram(text, images, link)
     state["slot"] = state.get("slot", 0) + 1
     state.setdefault("posted", []).append(norm_link(link))
     if country:
