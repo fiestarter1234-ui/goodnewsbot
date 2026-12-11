@@ -155,6 +155,20 @@ aa.com.tr
 trthaber.com
 hurriyet.com.tr
 ntv.com.tr
+cnnturk.com
+haberturk.com
+milliyet.com.tr
+cumhuriyet.com.tr
+sozcu.com.tr
+t-online.de
+n-tv.de
+tagesspiegel.de
+rnd.de
+tg24.sky.it
+tgcom24.mediaset.it
+ilfattoquotidiano.it
+rp.pl
+wyborcza.pl
 
 # Азия
 nhk.or.jp
@@ -177,3 +191,10 @@ kompas.com
 tempo.co
 antaranews.com
 cnnindonesia.com
+detik.com
+liputan6.com
+kompas.id
+republika.co.id
+mediaindonesia.com
+cnbcindonesia.com
+voaindonesia.com

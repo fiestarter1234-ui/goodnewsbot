@@ -407,7 +407,14 @@ def main():
     if chosen:
         posts = [(item, format_ai_post(item, p), p.get("country", "")) for item, p in chosen]
     else:
-        posts = [(item, format_plain_post(item), "") for item in candidates[:n]]
+        # Без ИИ берём только с сайтов хороших новостей: там всё уже
+        # отобрано людьми, а Google News без фильтра может дать что угодно.
+        curated = [c for c in candidates
+                   if urllib.parse.urlparse(c["link"]).netloc != "news.google.com"]
+        if not curated:
+            log("Без ИИ нечего публиковать: нет свежих статей с сайтов хороших новостей.")
+            return
+        posts = [(item, format_plain_post(item), "") for item in curated[:n]]
 
     sent = 0
     for item, text, country in posts:

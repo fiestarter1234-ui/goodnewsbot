@@ -4,7 +4,7 @@
 
 # Сайты только с хорошими новостями (на английском, но со всего мира)
 Good News Network | https://www.goodnewsnetwork.org/feed/
-Positive News | https://www.positive.news/feed/
+# Сейчас не пускает бота (ошибка 403): Positive News | https://www.positive.news/feed/
 Reasons to be Cheerful | https://reasonstobecheerful.world/feed/
 The Optimist Daily | https://www.optimistdaily.com/feed/
 Good Good Good | https://www.goodgoodgood.co/articles/rss.xml
