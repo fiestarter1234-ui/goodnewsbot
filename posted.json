@@ -4,15 +4,34 @@
   "goodnewsnetwork.org/countrys-few-remaining-old-growth-oak-forests-protected-from-logging-after-rapid-fundraiser",
   "optimistdaily.com/2026/12/470-votes-to-zero-mexico-passes-its-first-national-animal-welfare-law",
   "news.google.com/rss/articles/cbmixkfvx3lxtfbsvfpwcgjsburhx1rnv3c0u2rmx3hyx2recum2tjvqtkluc1lhwtc3y1juoth1tetqa2fin1vlufhqwjfyn19sn0xzchnxvzdmlv9netbtvzqtyknkekhsawnbvv95cuxpwwdzynlozhzsnu5fr1rfwlppzjf4ctrxywi1cerzlvnybfd1vmzumnuwtmdiq0vtcc02oufuymfycdhlvnczowxpyzvwbvndemczzk9tx3hhn2tic3phqjrkctg",
-  "optimistdaily.com/2026/12/why-bristol-is-turning-rooftops-streets-and-harbors-into-wetlands"
+  "optimistdaily.com/2026/12/why-bristol-is-turning-rooftops-streets-and-harbors-into-wetlands",
+  "nplus1.ru/news/2026/12/10/chromatin-reverse-in-jellyfish"
  ],
  "countries": [
   "Таиланд",
   "Литва",
   "Мексика",
   "Испания",
-  "Великобритания"
+  "Великобритания",
+  "Южная Корея"
  ],
- "queue": [],
- "slot": 2
+ "queue": [
+  {
+   "link": "https://www.sciencedaily.com/releases/2026/12/261209235634.htm",
+   "text": "📍 Мир\n😴 <b>Стремление к идеальному сну оказалось главной причиной бессонницы</b>\n\nИсторическое исследование показало, что идеального восьмичасового сна без пробуждений никогда не существовало, а наши предки сталкивались с бессонницей точно так же, как и мы. Специалисты выяснили, что постоянное беспокойство о качестве сна и строгих нормах только усиливает стресс и мешает отдохнуть. Осознание того, что периодические ночные пробуждения абсолютно естественны, помогает снизить тревожность и спать спокойнее.\n\n<a href=\"https://www.sciencedaily.com/releases/2026/12/261209235634.htm\">Источник: ScienceDaily</a>",
+   "country": "Мир",
+   "images": [],
+   "made": 1796962763.895242
+  },
+  {
+   "link": "https://www.esa.int/articles/about-us/directorates/science/bepicolombo/arrival-bepicolombo-becomes-first-two-spacecraft-mission-at-mercury",
+   "text": "📍 Мир\n🛰️ <b>Миссия BepiColombo успешно добралась до орбиты Меркурия</b>\n\nПосле восьми лет сложнейшего путешествия сквозь Солнечную систему совместная исследовательская миссия Европы и Японии прибыла к Меркурию. Два космических аппарата благополучно разделились на орбите и начали научную работу. Теперь они помогут ученым разгадать тайны происхождения этой загадочной планеты и пролить свет на рождение всей нашей планетной системы.\n\n<a href=\"https://www.esa.int/articles/about-us/directorates/science/bepicolombo/arrival-bepicolombo-becomes-first-two-spacecraft-mission-at-mercury\">Источник: ESA</a>",
+   "country": "Мир",
+   "images": [
+    "https://media.esa.int/global/public/common/misc/2026/12/403033/image-thumb__403033__social_share/bepicolombo-mpo-simbio-sys-first-mercury-image-2026-10-18.77d36221.jpg"
+   ],
+   "made": 1796962763.895244
+  }
+ ],
+ "slot": 3
 }
